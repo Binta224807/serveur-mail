@@ -240,6 +240,16 @@ export class JmapClient {
       .replace("{type}", encodeURIComponent(type));
   }
 
+  /** Première identité d'envoi du compte (requis par EmailSubmission). */
+  async getIdentityId(): Promise<string> {
+    const res = await this.call<{ list: { id: string }[] }>("Identity/get", {
+      accountId: this.accountId,
+      ids: null,
+    });
+    if (!res.list.length) throw new Error("Aucune identité d'envoi disponible.");
+    return res.list[0].id;
+  }
+
   async sendEmail(draft: {
     from: string;
     to: string[];
@@ -275,6 +285,8 @@ export class JmapClient {
       (email) => ({ email }),
     );
 
+    const identityId = await this.getIdentityId();
+
     const results = await this.callAll([
       ["Email/set", { accountId: this.accountId, create: { draft: emailObject } }],
       [
@@ -284,6 +296,7 @@ export class JmapClient {
           create: {
             submission: {
               emailId: "#draft",
+              identityId,
               envelope: {
                 mailFrom: { email: draft.from },
                 rcptTo,

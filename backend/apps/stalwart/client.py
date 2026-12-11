@@ -166,16 +166,19 @@ class StalwartClient:
         aliases: list[str] | None = None,
     ) -> str:
         """Crée un compte utilisateur et retourne son id Stalwart."""
+        # Encodage Stalwart : List<T> = objet indexé {"0": …, "1": …}
         account: dict[str, Any] = {
             "@type": "User",
             "name": local_part,
             "domainId": domain_id,
-            "credentials": [{"@type": "Password", "secret": password}],
+            "credentials": {"0": {"@type": "Password", "secret": password}},
         }
         if quota_bytes is not None:
             account["quotas"] = {"disk": quota_bytes}
         if aliases:
-            account["aliases"] = [{"address": a} for a in aliases]
+            account["aliases"] = {
+                str(i): {"address": a} for i, a in enumerate(aliases)
+            }
 
         result = self.call("x:Account/set", {"create": {"a1": account}})
         created = result.get("created", {}).get("a1")
@@ -192,7 +195,7 @@ class StalwartClient:
     def set_account_password(self, account_id: str, password: str) -> None:
         self.update_account(
             account_id,
-            {"credentials": [{"@type": "Password", "secret": password}]},
+            {"credentials": {"0": {"@type": "Password", "secret": password}}},
         )
 
     def set_account_quota(self, account_id: str, quota_bytes: int) -> None:
@@ -200,7 +203,8 @@ class StalwartClient:
 
     def set_account_aliases(self, account_id: str, aliases: list[str]) -> None:
         self.update_account(
-            account_id, {"aliases": [{"address": a} for a in aliases]}
+            account_id,
+            {"aliases": {str(i): {"address": a} for i, a in enumerate(aliases)}},
         )
 
     # ------------------------------------------------------------------

@@ -99,9 +99,9 @@ class TestAccounts:
         assert account["@type"] == "User"
         assert account["name"] == "alice"
         assert account["domainId"] == "dom-1"
-        assert account["credentials"] == [{"@type": "Password", "secret": "pw"}]
+        assert account["credentials"] == {"0": {"@type": "Password", "secret": "pw"}}
         assert account["quotas"] == {"disk": 1024}
-        assert account["aliases"] == [{"address": "info@x.test"}]
+        assert account["aliases"] == {"0": {"address": "info@x.test"}}
 
     def test_create_account_refused_raises(self):
         client = make_client()

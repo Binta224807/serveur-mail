@@ -37,10 +37,13 @@ class Command(BaseCommand):
                     "initial_password": options["password"],
                 },
             )
-            if created:
+            if created or not mailbox.stalwart_synced:
+                if not created and not mailbox.initial_password:
+                    mailbox.initial_password = options["password"]
+                    mailbox.save(update_fields=["initial_password"])
                 sync_mailbox.delay(mailbox.id)
-                self.stdout.write(f"  + {mailbox.address} (mot de passe : {options['password']})")
+                self.stdout.write(f"  + {mailbox.address} (synchro demandée, mdp : {options['password']})")
             else:
-                self.stdout.write(f"  = {mailbox.address} (existant)")
+                self.stdout.write(f"  = {mailbox.address} (synchronisé)")
 
         self.stdout.write(self.style.SUCCESS("Seed terminé."))
