@@ -37,3 +37,6 @@ Desktop.ini
 backups-data/
 *.sql
 *.dump
+
+# Celery beat schedule (runtime)
+celerybeat-schedule*
