@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { LayoutDashboard, LogOut, Mail, MailOpen, Settings, Globe } from "@lucide/vue";
+import { AtSign, Globe, LayoutDashboard, LogOut, Mail, MailOpen, Settings, Users } from "@lucide/vue";
 import { useRouter } from "vue-router";
 
 import { useAuthStore } from "@/stores/auth";
@@ -11,6 +11,8 @@ const links = [
   { to: "/", label: "Tableau de bord", icon: LayoutDashboard },
   { to: "/domains", label: "Domaines", icon: Globe },
   { to: "/mailboxes", label: "Boîtes mail", icon: Mail },
+  { to: "/aliases", label: "Alias", icon: AtSign },
+  { to: "/users", label: "Utilisateurs", icon: Users },
   { to: "/webmail", label: "Webmail", icon: MailOpen },
   { to: "/settings", label: "Paramètres", icon: Settings },
 ];

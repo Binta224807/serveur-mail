@@ -1,0 +1,37 @@
+<script setup lang="ts">
+import { Archive, File, Folder, Inbox, Pencil, Send, Trash2, TriangleAlert } from "@lucide/vue";
+
+import { useMailStore } from "@/stores/mail";
+
+const mail = useMailStore();
+
+const roleIcon: Record<string, typeof Inbox> = {
+  inbox: Inbox,
+  drafts: Pencil,
+  sent: Send,
+  trash: Trash2,
+  junk: TriangleAlert,
+  archive: Archive,
+  templates: File,
+};
+</script>
+
+<template>
+  <nav class="space-y-1">
+    <button
+      v-for="mb in mail.mailboxes"
+      :key="mb.id"
+      class="flex w-full items-center justify-between rounded-lg px-3 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-800"
+      :class="mb.id === mail.currentMailboxId ? 'bg-brand-50 font-medium text-brand-700 dark:bg-gray-800' : 'text-gray-600 dark:text-gray-300'"
+      @click="mail.selectMailbox(mb.id)"
+    >
+      <span class="flex items-center gap-2">
+        <component :is="roleIcon[mb.role ?? ''] ?? Folder" class="h-4 w-4" />
+        {{ mb.name }}
+      </span>
+      <span v-if="mb.unreadEmails" class="rounded-full bg-brand-600 px-2 py-0.5 text-xs text-white">
+        {{ mb.unreadEmails }}
+      </span>
+    </button>
+  </nav>
+</template>

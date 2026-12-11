@@ -18,5 +18,6 @@ urlpatterns = [
     path("api/", include("apps.mailboxes.urls")),
     path("api/", include("apps.aliases.urls")),
     path("api/", include("apps.statistics.urls")),
+    path("api/", include("apps.audit.urls")),
     path("django-admin/", admin.site.urls),
 ]

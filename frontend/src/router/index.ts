@@ -31,6 +31,16 @@ const router = createRouter({
           component: () => import("@/views/mailboxes/MailboxesView.vue"),
         },
         {
+          path: "aliases",
+          name: "aliases",
+          component: () => import("@/views/mailboxes/AliasesView.vue"),
+        },
+        {
+          path: "users",
+          name: "users",
+          component: () => import("@/views/administration/UsersView.vue"),
+        },
+        {
           path: "webmail",
           name: "webmail",
           component: () => import("@/views/webmail/WebmailView.vue"),
