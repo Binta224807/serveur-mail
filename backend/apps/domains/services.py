@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import dns.resolver
-from django.conf import settings
 
 
 def _txt_records(name: str) -> list[str]:
@@ -60,7 +59,7 @@ def expected_dns(domain: str) -> dict:
             {"name": f"stalwart._domainkey.{domain}",
              "value": "<clé DKIM affichée par Stalwart>"},
             {"name": f"_dmarc.{domain}",
-             "value": "v=DMARC1; p=quarantine; rua=mailto:postmaster@%s" % domain},
+             "value": f"v=DMARC1; p=quarantine; rua=mailto:postmaster@{domain}"},
         ],
         "PTR": [{"name": "<IP du VPS>", "value": hostname}],
         "note": "SPF ~all puis -all après rodage ; DMARC quarantine puis reject.",

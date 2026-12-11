@@ -27,7 +27,7 @@ def sync_domain(self, domain_pk: int) -> None:
         )
     except StalwartError as exc:
         logger.warning("sync_domain(%s) échoué : %s", domain.name, exc)
-        raise self.retry(exc=exc)
+        raise self.retry(exc=exc) from exc
     else:
         domain.stalwart_synced = True
         domain.save(update_fields=["stalwart_id", "stalwart_synced", "updated_at"])
@@ -57,7 +57,7 @@ def sync_mailbox(self, mailbox_pk: int) -> None:
             client.set_account_quota(account_id, mailbox.quota_bytes)
     except StalwartError as exc:
         logger.warning("sync_mailbox(%s) échoué : %s", mailbox.address, exc)
-        raise self.retry(exc=exc)
+        raise self.retry(exc=exc) from exc
     else:
         mailbox.stalwart_account_id = account_id
         mailbox.stalwart_synced = True
@@ -78,7 +78,7 @@ def delete_stalwart_account(self, account_id: str) -> None:
         StalwartClient().delete_account(account_id)
     except StalwartError as exc:
         logger.warning("delete_stalwart_account(%s) échoué : %s", account_id, exc)
-        raise self.retry(exc=exc)
+        raise self.retry(exc=exc) from exc
 
 
 @shared_task(bind=True, max_retries=5, retry_backoff=True)
@@ -95,4 +95,4 @@ def sync_aliases(self, mailbox_pk: int) -> None:
             mailbox.stalwart_account_id, addresses
         )
     except StalwartError as exc:
-        raise self.retry(exc=exc)
+        raise self.retry(exc=exc) from exc

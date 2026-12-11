@@ -1,0 +1,15 @@
+target-version = "py312"
+line-length = 100
+
+exclude = [
+    ".venv",
+    "**/migrations/**",
+    "node_modules",
+]
+
+[lint]
+select = ["E", "F", "I", "W", "B", "SIM", "UP", "RUF"]
+ignore = [
+    "RUF012",  # faux positifs récurrents sur attrs de classe Django/DRF
+    "E501",    # longueur de ligne gérée par le formateur
+]

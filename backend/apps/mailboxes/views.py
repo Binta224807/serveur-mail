@@ -5,7 +5,6 @@ from rest_framework.response import Response
 from apps.stalwart.client import StalwartClient, StalwartError
 from apps.stalwart.tasks import (
     delete_stalwart_account,
-    sync_aliases,
     sync_mailbox,
 )
 

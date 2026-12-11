@@ -57,9 +57,11 @@ class TestCall:
         client = make_client()
         resp = MagicMock()
         resp.status_code = 401
-        with patch("apps.stalwart.client.requests.post", return_value=resp):
-            with pytest.raises(StalwartError, match="401"):
-                client.call("x:Domain/query", {})
+        with (
+            patch("apps.stalwart.client.requests.post", return_value=resp),
+            pytest.raises(StalwartError, match="401"),
+        ):
+            client.call("x:Domain/query", {})
 
 
 class TestDomains:
