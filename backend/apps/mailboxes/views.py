@@ -1,0 +1,107 @@
+from rest_framework import status, viewsets
+from rest_framework.decorators import action
+from rest_framework.response import Response
+
+from apps.stalwart.client import StalwartClient, StalwartError
+from apps.stalwart.tasks import (
+    delete_stalwart_account,
+    sync_aliases,
+    sync_mailbox,
+)
+
+from .models import Mailbox
+from .serializers import (
+    MailboxSerializer,
+    PasswordResetSerializer,
+    QuotaSerializer,
+)
+
+
+class MailboxViewSet(viewsets.ModelViewSet):
+    queryset = Mailbox.objects.select_related("domain", "owner")
+    serializer_class = MailboxSerializer
+    filterset_fields = ["domain", "status", "owner"]
+    search_fields = ["local_part", "display_name"]
+
+    def perform_create(self, serializer):
+        mailbox = serializer.save()
+        sync_mailbox.delay(mailbox.id)
+
+    def perform_destroy(self, instance):
+        account_id = instance.stalwart_account_id
+        instance.delete()
+        if account_id:
+            delete_stalwart_account.delay(account_id)
+
+    @action(detail=True, methods=["post"])
+    def suspend(self, request, pk=None):
+        mailbox = self.get_object()
+        mailbox.status = Mailbox.Status.SUSPENDED
+        mailbox.save(update_fields=["status", "updated_at"])
+        # La suspension côté Stalwart passe par la désactivation du compte
+        # (rôle) — implémentée via update quand l'API le permettra.
+        return Response(self.get_serializer(mailbox).data)
+
+    @action(detail=True, methods=["post"])
+    def activate(self, request, pk=None):
+        mailbox = self.get_object()
+        mailbox.status = Mailbox.Status.ACTIVE
+        mailbox.save(update_fields=["status", "updated_at"])
+        return Response(self.get_serializer(mailbox).data)
+
+    @action(detail=True, methods=["post"])
+    def reset_password(self, request, pk=None):
+        mailbox = self.get_object()
+        ser = PasswordResetSerializer(data=request.data)
+        ser.is_valid(raise_exception=True)
+        if not mailbox.stalwart_account_id:
+            return Response(
+                {"detail": "Compte non encore synchronisé avec Stalwart."},
+                status=status.HTTP_409_CONFLICT,
+            )
+        try:
+            StalwartClient().set_account_password(
+                mailbox.stalwart_account_id, ser.validated_data["password"]
+            )
+        except StalwartError as exc:
+            return Response({"detail": str(exc)}, status=status.HTTP_502_BAD_GATEWAY)
+        return Response({"detail": "Mot de passe réinitialisé."})
+
+    @action(detail=True, methods=["post"])
+    def set_quota(self, request, pk=None):
+        mailbox = self.get_object()
+        ser = QuotaSerializer(data=request.data)
+        ser.is_valid(raise_exception=True)
+        mailbox.quota_bytes = ser.validated_data["quota_bytes"]
+        mailbox.save(update_fields=["quota_bytes", "updated_at"])
+        if mailbox.stalwart_account_id:
+            try:
+                StalwartClient().set_account_quota(
+                    mailbox.stalwart_account_id, mailbox.quota_bytes
+                )
+            except StalwartError as exc:
+                return Response(
+                    {"detail": f"Quota enregistré localement, synchro Stalwart en échec : {exc}"},
+                    status=status.HTTP_202_ACCEPTED,
+                )
+        return Response(self.get_serializer(mailbox).data)
+
+    @action(detail=True, methods=["get"])
+    def usage(self, request, pk=None):
+        """Espace utilisé réel, lu depuis Stalwart."""
+        mailbox = self.get_object()
+        if not mailbox.stalwart_account_id:
+            return Response(
+                {"detail": "Compte non synchronisé."},
+                status=status.HTTP_409_CONFLICT,
+            )
+        try:
+            account = StalwartClient().get_account(mailbox.stalwart_account_id)
+        except StalwartError as exc:
+            return Response({"detail": str(exc)}, status=status.HTTP_502_BAD_GATEWAY)
+        return Response(
+            {
+                "used_bytes": (account or {}).get("usedDiskQuota", 0),
+                "quota_bytes": mailbox.quota_bytes,
+            }
+        )
