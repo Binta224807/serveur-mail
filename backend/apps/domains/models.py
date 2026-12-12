@@ -1,4 +1,10 @@
+import secrets
+
 from django.db import models
+
+
+def _verification_token() -> str:
+    return secrets.token_hex(16)
 
 
 class Domain(models.Model):
@@ -16,6 +22,16 @@ class Domain(models.Model):
     dkim_selector = models.CharField(max_length=63, default="stalwart")
     stalwart_id = models.CharField(max_length=64, blank=True, default="")
     stalwart_synced = models.BooleanField(default=False)
+    # Domaine principal du service : accueille les boîtes des utilisateurs
+    # qui ne possèdent pas de domaine personnel.
+    is_service_domain = models.BooleanField(default=False)
+    # Vérification de propriété via un enregistrement TXT DNS.
+    is_verified = models.BooleanField(default=False)
+    verification_token = models.CharField(
+        max_length=64, default=_verification_token, editable=False
+    )
+    # Quota appliqué par défaut aux nouvelles boîtes du domaine (null = aucun).
+    default_quota_bytes = models.BigIntegerField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

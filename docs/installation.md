@@ -56,5 +56,6 @@ de la session de la plateforme.
 docker compose logs -f stalwart        # logs du moteur mail
 docker compose exec backend pytest     # tests backend
 docker compose exec frontend npm test  # tests frontend
+cd frontend && npm run test:e2e        # tests E2E Playwright (stack démarrée requise)
 docker compose down -v                 # reset complet (supprime les volumes)
 ```

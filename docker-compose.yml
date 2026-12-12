@@ -66,6 +66,9 @@ services:
       # bootstrap et reste un credential à accès total en fonctionnement
       # normal (acceptable en local — à retirer en production).
       STALWART_RECOVERY_ADMIN: ${STALWART_ADMIN_USER}:${STALWART_ADMIN_PASSWORD}
+      # URL publique utilisée par les navigateurs : autorise la WebUI
+      # (admin/account) à s'authentifier via OAuth sur cette adresse.
+      STALWART_PUBLIC_URL: ${STALWART_PUBLIC_URL:-https://localhost:8443}
     ports:
       - "25:25"       # SMTP
       - "465:465"     # SMTPS (submission TLS implicite)

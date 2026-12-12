@@ -1,7 +1,14 @@
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
 
+from apps.audit.services import log_action
+from apps.authentication.permissions import (
+    IsStaffOrReadOnlyOwner,
+    check_domain_write,
+    scope_mailboxes,
+)
 from apps.stalwart.client import StalwartClient, StalwartError
 from apps.stalwart.tasks import (
     delete_stalwart_account,
@@ -17,17 +24,37 @@ from .serializers import (
 
 
 class MailboxViewSet(viewsets.ModelViewSet):
-    queryset = Mailbox.objects.select_related("domain", "owner")
     serializer_class = MailboxSerializer
+    permission_classes = [IsStaffOrReadOnlyOwner]
     filterset_fields = ["domain", "status", "owner"]
     search_fields = ["local_part", "display_name"]
 
+    def get_queryset(self):
+        return scope_mailboxes(self.request.user).select_related("domain", "owner")
+
+    def _check_domain_scope(self, serializer):
+        domain = serializer.validated_data.get("domain")
+        if domain and not check_domain_write(self.request.user, domain.id):
+            raise PermissionDenied(
+                "Ce domaine n'est pas dans votre périmètre de gestion."
+            )
+
     def perform_create(self, serializer):
+        self._check_domain_scope(serializer)
         mailbox = serializer.save()
+        log_action(self.request, "mailbox.create", mailbox)
         sync_mailbox.delay(mailbox.id)
+
+    def perform_update(self, serializer):
+        # Un domain_manager ne peut pas déplacer une boîte vers un domaine
+        # hors de son périmètre.
+        self._check_domain_scope(serializer)
+        mailbox = serializer.save()
+        log_action(self.request, "mailbox.update", mailbox)
 
     def perform_destroy(self, instance):
         account_id = instance.stalwart_account_id
+        log_action(self.request, "mailbox.delete", instance)
         instance.delete()
         if account_id:
             delete_stalwart_account.delay(account_id)
@@ -37,6 +64,7 @@ class MailboxViewSet(viewsets.ModelViewSet):
         mailbox = self.get_object()
         mailbox.status = Mailbox.Status.SUSPENDED
         mailbox.save(update_fields=["status", "updated_at"])
+        log_action(request, "mailbox.suspend", mailbox)
         # La suspension côté Stalwart passe par la désactivation du compte
         # (rôle) — implémentée via update quand l'API le permettra.
         return Response(self.get_serializer(mailbox).data)
@@ -46,6 +74,7 @@ class MailboxViewSet(viewsets.ModelViewSet):
         mailbox = self.get_object()
         mailbox.status = Mailbox.Status.ACTIVE
         mailbox.save(update_fields=["status", "updated_at"])
+        log_action(request, "mailbox.activate", mailbox)
         return Response(self.get_serializer(mailbox).data)
 
     @action(detail=True, methods=["post"])
@@ -64,6 +93,7 @@ class MailboxViewSet(viewsets.ModelViewSet):
             )
         except StalwartError as exc:
             return Response({"detail": str(exc)}, status=status.HTTP_502_BAD_GATEWAY)
+        log_action(request, "mailbox.reset_password", mailbox)
         return Response({"detail": "Mot de passe réinitialisé."})
 
     @action(detail=True, methods=["post"])

@@ -13,6 +13,8 @@ export const useMailStore = defineStore("mail", {
     emails: [] as JmapEmail[],
     total: 0,
     selectedEmail: null as JmapEmail | null,
+    selectedIds: [] as string[],
+    searchQuery: "",
     loading: false,
     error: "",
   }),
@@ -59,6 +61,8 @@ export const useMailStore = defineStore("mail", {
       this.mailboxes = [];
       this.emails = [];
       this.selectedEmail = null;
+      this.selectedIds = [];
+      this.searchQuery = "";
       sessionStorage.removeItem("mail_address");
       sessionStorage.removeItem("mail_password");
     },
@@ -66,12 +70,65 @@ export const useMailStore = defineStore("mail", {
       if (!this.client) return;
       this.currentMailboxId = id;
       this.selectedEmail = null;
+      this.selectedIds = [];
+      this.searchQuery = "";
       const { ids, total } = await this.client.listEmails(id);
       this.total = total;
       this.emails = await this.client.getEmails(ids);
     },
     async refresh() {
-      if (this.currentMailboxId) await this.selectMailbox(this.currentMailboxId);
+      if (!this.client || !this.currentMailboxId) return;
+      this.mailboxes = await this.client.getMailboxes();
+      const { ids, total } = await this.client.listEmails(
+        this.currentMailboxId,
+        0,
+        50,
+        this.searchQuery,
+      );
+      this.total = total;
+      this.emails = await this.client.getEmails(ids);
+    },
+    async search(text: string) {
+      this.searchQuery = text.trim();
+      this.selectedIds = [];
+      await this.refresh();
+    },
+    // --- Sélection multiple -----------------------------------------------
+    toggleSelect(id: string) {
+      const i = this.selectedIds.indexOf(id);
+      if (i >= 0) this.selectedIds.splice(i, 1);
+      else this.selectedIds.push(id);
+    },
+    toggleSelectAll() {
+      this.selectedIds =
+        this.selectedIds.length === this.emails.length
+          ? []
+          : this.emails.map((e) => e.id);
+    },
+    async bulkMarkRead(read = true) {
+      if (!this.client || !this.selectedIds.length) return;
+      await this.client.markRead([...this.selectedIds], read);
+      this.selectedIds = [];
+      await this.refresh();
+    },
+    async bulkFlag(flagged = true) {
+      if (!this.client || !this.selectedIds.length) return;
+      await this.client.setKeywords([...this.selectedIds], {
+        $flagged: flagged ? true : null,
+      });
+      this.selectedIds = [];
+      await this.refresh();
+    },
+    async bulkMove(mailboxId: string) {
+      if (!mailboxId) return;
+      const ids = [...this.selectedIds];
+      this.selectedIds = [];
+      await this.moveTo(ids, mailboxId);
+    },
+    async bulkRemove() {
+      const ids = [...this.selectedIds];
+      this.selectedIds = [];
+      await this.removeEmails(ids);
     },
     async openEmail(id: string) {
       if (!this.client) return;

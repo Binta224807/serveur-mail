@@ -19,26 +19,31 @@ const router = createRouter({
           path: "",
           name: "dashboard",
           component: () => import("@/views/dashboard/DashboardView.vue"),
+          meta: { staff: true },
         },
         {
           path: "domains",
           name: "domains",
           component: () => import("@/views/domains/DomainsView.vue"),
+          meta: { staff: true },
         },
         {
           path: "mailboxes",
           name: "mailboxes",
           component: () => import("@/views/mailboxes/MailboxesView.vue"),
+          meta: { staff: true },
         },
         {
           path: "aliases",
           name: "aliases",
           component: () => import("@/views/mailboxes/AliasesView.vue"),
+          meta: { staff: true },
         },
         {
           path: "users",
           name: "users",
           component: () => import("@/views/administration/UsersView.vue"),
+          meta: { admin: true },
         },
         {
           path: "webmail",
@@ -56,13 +61,25 @@ const router = createRouter({
   ],
 });
 
+/** Page d'atterrissage adaptée au rôle : le staff va au tableau de bord,
+ * un simple utilisateur va directement à son webmail. */
+function homeFor(auth: ReturnType<typeof useAuthStore>) {
+  return auth.isStaff ? { name: "dashboard" } : { name: "webmail" };
+}
+
 router.beforeEach((to) => {
   const auth = useAuthStore();
   if (!to.meta.public && !auth.isAuthenticated) {
     return { name: "login" };
   }
   if (to.name === "login" && auth.isAuthenticated) {
-    return { name: "dashboard" };
+    return homeFor(auth);
+  }
+  if (to.meta.staff && !auth.isStaff) {
+    return { name: "webmail" };
+  }
+  if (to.meta.admin && !auth.isAdmin) {
+    return homeFor(auth);
   }
   return true;
 });

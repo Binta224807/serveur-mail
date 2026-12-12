@@ -1,6 +1,15 @@
 <script setup lang="ts">
-import { Paperclip, Star } from "@lucide/vue";
-import { computed } from "vue";
+import {
+  Archive,
+  MailOpen,
+  Mail,
+  Paperclip,
+  Search,
+  Star,
+  Trash2,
+  X,
+} from "@lucide/vue";
+import { computed, ref, watch } from "vue";
 
 import { useMailStore } from "@/stores/mail";
 
@@ -9,6 +18,20 @@ const mail = useMailStore();
 const emit = defineEmits<{ compose: [] }>();
 
 const items = computed(() => mail.emails);
+const allSelected = computed(
+  () => items.value.length > 0 && mail.selectedIds.length === items.value.length,
+);
+const query = ref("");
+
+let debounce: ReturnType<typeof setTimeout> | undefined;
+watch(query, (q) => {
+  clearTimeout(debounce);
+  debounce = setTimeout(() => mail.search(q), 300);
+});
+
+function clearSearch() {
+  query.value = "";
+}
 
 function sender(email: { from?: { name?: string; email: string }[] }) {
   const f = email.from?.[0];
@@ -26,31 +49,119 @@ function dateOf(iso: string) {
 
 <template>
   <div class="flex h-full flex-col">
-    <div class="flex items-center justify-between border-b border-gray-200 px-4 py-3 dark:border-gray-800">
-      <div class="flex items-center gap-3">
+    <div class="flex items-center gap-2 border-b border-gray-200 px-4 py-3 dark:border-gray-800">
+      <button
+        class="rounded-lg bg-brand-600 px-3 py-1.5 text-sm font-medium text-white"
+        @click="emit('compose')"
+      >
+        Nouveau
+      </button>
+      <button
+        class="rounded-lg px-2 py-1.5 text-sm text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800"
+        title="Actualiser"
+        @click="mail.refresh()"
+      >
+        Actualiser
+      </button>
+      <div class="relative ml-auto">
+        <Search class="pointer-events-none absolute left-2.5 top-2 h-4 w-4 text-gray-400" />
+        <input
+          v-model="query"
+          type="search"
+          placeholder="Rechercher…"
+          class="w-44 rounded-lg border border-gray-300 bg-transparent py-1.5 pl-8 pr-7 text-sm dark:border-gray-700"
+        />
         <button
-          class="rounded-lg bg-brand-600 px-3 py-1.5 text-sm font-medium text-white"
-          @click="emit('compose')"
+          v-if="query"
+          class="absolute right-1.5 top-1.5 rounded p-0.5 text-gray-400 hover:text-gray-600"
+          @click="clearSearch"
         >
-          Nouveau message
-        </button>
-        <button class="rounded-lg px-3 py-1.5 text-sm text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800" @click="mail.refresh()">
-          Actualiser
+          <X class="h-4 w-4" />
         </button>
       </div>
-      <span class="text-xs text-gray-400">{{ mail.total }} message(s)</span>
+    </div>
+
+    <!-- Barre d'actions groupées -->
+    <div
+      v-if="mail.selectedIds.length"
+      class="flex items-center gap-1 border-b border-gray-200 bg-brand-50/50 px-4 py-2 dark:border-gray-800 dark:bg-gray-800/50"
+    >
+      <span class="mr-2 text-xs font-medium text-gray-600 dark:text-gray-300">
+        {{ mail.selectedIds.length }} sélectionné(s)
+      </span>
+      <button
+        class="rounded p-1.5 text-gray-600 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700"
+        title="Marquer comme lu"
+        @click="mail.bulkMarkRead(true)"
+      >
+        <MailOpen class="h-4 w-4" />
+      </button>
+      <button
+        class="rounded p-1.5 text-gray-600 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700"
+        title="Marquer comme non lu"
+        @click="mail.bulkMarkRead(false)"
+      >
+        <Mail class="h-4 w-4" />
+      </button>
+      <button
+        class="rounded p-1.5 text-gray-600 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700"
+        title="Ajouter une étoile"
+        @click="mail.bulkFlag(true)"
+      >
+        <Star class="h-4 w-4" />
+      </button>
+      <button
+        v-if="mail.archive"
+        class="rounded p-1.5 text-gray-600 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700"
+        title="Archiver"
+        @click="mail.bulkMove(mail.archive.id)"
+      >
+        <Archive class="h-4 w-4" />
+      </button>
+      <button
+        class="rounded p-1.5 text-red-600 hover:bg-red-100 dark:hover:bg-gray-700"
+        title="Supprimer"
+        @click="mail.bulkRemove()"
+      >
+        <Trash2 class="h-4 w-4" />
+      </button>
+      <button
+        class="ml-auto rounded p-1.5 text-gray-400 hover:text-gray-600"
+        title="Tout désélectionner"
+        @click="mail.selectedIds = []"
+      >
+        <X class="h-4 w-4" />
+      </button>
     </div>
 
     <div class="flex-1 overflow-y-auto">
-      <p v-if="items.length === 0" class="p-6 text-sm text-gray-400">Aucun message.</p>
-      <button
+      <div class="flex items-center gap-3 border-b border-gray-100 px-4 py-2 dark:border-gray-800">
+        <input
+          type="checkbox"
+          :checked="allSelected"
+          class="h-4 w-4 rounded border-gray-300"
+          title="Tout sélectionner"
+          @change="mail.toggleSelectAll()"
+        />
+        <span class="text-xs text-gray-400">{{ mail.total }} message(s)</span>
+      </div>
+      <p v-if="items.length === 0" class="p-6 text-sm text-gray-400">
+        {{ mail.searchQuery ? "Aucun résultat." : "Aucun message." }}
+      </p>
+      <div
         v-for="e in items"
         :key="e.id"
-        class="flex w-full items-start gap-3 border-b border-gray-100 px-4 py-3 text-left hover:bg-gray-50 dark:border-gray-800 dark:hover:bg-gray-800/50"
+        class="flex w-full items-start gap-3 border-b border-gray-100 px-4 py-3 hover:bg-gray-50 dark:border-gray-800 dark:hover:bg-gray-800/50"
         :class="mail.selectedEmail?.id === e.id ? 'bg-brand-50 dark:bg-gray-800' : ''"
-        @click="mail.openEmail(e.id)"
       >
-        <div class="min-w-0 flex-1">
+        <input
+          type="checkbox"
+          :checked="mail.selectedIds.includes(e.id)"
+          class="mt-1 h-4 w-4 shrink-0 rounded border-gray-300"
+          @click.stop
+          @change="mail.toggleSelect(e.id)"
+        />
+        <button class="min-w-0 flex-1 text-left" @click="mail.openEmail(e.id)">
           <div class="flex items-center justify-between gap-2">
             <span class="truncate text-sm" :class="e.keywords?.$seen ? 'text-gray-600 dark:text-gray-300' : 'font-semibold'">
               {{ sender(e) }}
@@ -61,12 +172,12 @@ function dateOf(iso: string) {
             {{ e.subject || "(sans objet)" }}
           </p>
           <p class="truncate text-xs text-gray-400">{{ e.preview }}</p>
-        </div>
+        </button>
         <div class="flex shrink-0 items-center gap-1 pt-1 text-gray-400">
           <Star v-if="e.keywords?.$flagged" class="h-4 w-4 fill-yellow-400 text-yellow-400" />
           <Paperclip v-if="e.hasAttachment" class="h-4 w-4" />
         </div>
-      </button>
+      </div>
     </div>
   </div>
 </template>

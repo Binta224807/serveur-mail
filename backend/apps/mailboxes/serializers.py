@@ -41,6 +41,11 @@ class MailboxSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         validated_data["initial_password"] = validated_data.pop("password", "")
+        # Quota par défaut du domaine si aucun quota explicite n'est donné.
+        if validated_data.get("quota_bytes") is None:
+            default = validated_data["domain"].default_quota_bytes
+            if default is not None:
+                validated_data["quota_bytes"] = default
         return super().create(validated_data)
 
 

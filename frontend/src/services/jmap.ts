@@ -115,10 +115,13 @@ export class JmapClient {
 
   // --- Messages ------------------------------------------------------------
 
-  async listEmails(mailboxId: string, position = 0, limit = 50) {
+  async listEmails(mailboxId: string, position = 0, limit = 50, text = "") {
+    const filter: Record<string, unknown> = {};
+    if (mailboxId) filter.inMailbox = mailboxId;
+    if (text) filter.text = text;
     const res = await this.call<{ total: number; ids: string[] }>("Email/query", {
       accountId: this.accountId,
-      filter: { inMailbox: mailboxId },
+      filter,
       sort: [{ property: "receivedAt", isAscending: false }],
       position,
       limit,

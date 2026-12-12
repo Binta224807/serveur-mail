@@ -19,6 +19,11 @@ export const useAuthStore = defineStore("auth", {
   getters: {
     isAuthenticated: (s) => Boolean(s.accessToken),
     isAdmin: (s) => s.user?.role === "super_admin" || s.user?.role === "admin",
+    /** Tout rôle d'administration, y compris gestionnaire de domaine. */
+    isStaff: (s) =>
+      s.user?.role === "super_admin" ||
+      s.user?.role === "admin" ||
+      s.user?.role === "domain_manager",
   },
   actions: {
     async login(email: string, password: string) {

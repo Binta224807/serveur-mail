@@ -20,11 +20,21 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         domain, created = Domain.objects.get_or_create(
-            name=options["domain"], defaults={"status": Domain.Status.ACTIVE}
+            name=options["domain"],
+            defaults={
+                "status": Domain.Status.ACTIVE,
+                # Domaine principal du service en environnement de test :
+                # accueille les boîtes des utilisateurs sans domaine propre.
+                "is_service_domain": True,
+                "is_verified": True,
+            },
         )
         if domain.status != Domain.Status.ACTIVE:
             domain.status = Domain.Status.ACTIVE
             domain.save(update_fields=["status"])
+        if not domain.is_service_domain:
+            domain.is_service_domain = True
+            domain.save(update_fields=["is_service_domain"])
         self.stdout.write(("créé" if created else "existant") + f" : {domain.name}")
         sync_domain.delay(domain.id)
 
