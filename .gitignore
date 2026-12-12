@@ -40,3 +40,8 @@ backups-data/
 
 # Celery beat schedule (runtime)
 celerybeat-schedule*
+
+# Playwright
+frontend/test-results/
+frontend/playwright-report/
+frontend/nul
