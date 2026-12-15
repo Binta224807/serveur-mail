@@ -71,7 +71,7 @@ async function toggleInstructions(id: number) {
             <th class="px-5 py-3 text-right">Actions</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody class="stagger">
           <template v-for="d in domains ?? []" :key="d.id">
             <tr class="border-b border-gray-100 transition hover:bg-gray-50/60 dark:border-gray-800 dark:hover:bg-gray-800/40">
               <td class="px-5 py-3.5 font-medium">
@@ -131,7 +131,7 @@ async function toggleInstructions(id: number) {
               </td>
             </tr>
             <tr v-if="expandedId === d.id" class="border-b border-gray-100 dark:border-gray-800">
-              <td colspan="5" class="bg-gray-50/80 px-5 py-4 dark:bg-gray-800/40">
+              <td colspan="5" class="animate-fade-in bg-gray-50/80 px-5 py-4 dark:bg-gray-800/40">
                 <p class="mb-2 text-xs font-medium text-gray-500">
                   Enregistrements à publier chez le registrar :
                 </p>

@@ -84,7 +84,7 @@ function dateOf(iso: string) {
     <!-- Barre d'actions groupées -->
     <div
       v-if="mail.selectedIds.length"
-      class="flex items-center gap-1 border-b border-gray-200 bg-brand-50/50 px-4 py-2 dark:border-gray-800 dark:bg-gray-800/50"
+      class="animate-fade-in flex items-center gap-1 border-b border-gray-200 bg-brand-50/50 px-4 py-2 dark:border-gray-800 dark:bg-gray-800/50"
     >
       <span class="mr-2 text-xs font-medium text-gray-600 dark:text-gray-300">
         {{ mail.selectedIds.length }} sélectionné(s)
@@ -134,7 +134,7 @@ function dateOf(iso: string) {
       </button>
     </div>
 
-    <div class="flex-1 overflow-y-auto">
+    <div class="stagger flex-1 overflow-y-auto">
       <div class="flex items-center gap-3 border-b border-gray-100 px-4 py-2 dark:border-gray-800">
         <input
           type="checkbox"
@@ -151,8 +151,8 @@ function dateOf(iso: string) {
       <div
         v-for="e in items"
         :key="e.id"
-        class="flex w-full items-start gap-3 border-b border-gray-100 px-4 py-3 hover:bg-gray-50 dark:border-gray-800 dark:hover:bg-gray-800/50"
-        :class="mail.selectedEmail?.id === e.id ? 'bg-brand-50 dark:bg-gray-800' : ''"
+        class="flex w-full items-start gap-3 border-b border-gray-100 px-4 py-3 transition-colors duration-150 hover:bg-gray-50 dark:border-gray-800 dark:hover:bg-gray-800/50"
+        :class="mail.selectedEmail?.id === e.id ? 'bg-brand-50/80 dark:bg-gray-800' : ''"
       >
         <input
           type="checkbox"
@@ -164,7 +164,7 @@ function dateOf(iso: string) {
         <button class="min-w-0 flex-1 text-left" @click="mail.openEmail(e.id)">
           <div class="flex items-center justify-between gap-2">
             <span class="flex min-w-0 items-center gap-1.5 truncate text-sm" :class="e.keywords?.$seen ? 'text-gray-600 dark:text-gray-300' : 'font-semibold'">
-              <span v-if="!e.keywords?.$seen" class="h-2 w-2 shrink-0 rounded-full bg-brand-600" />
+              <span v-if="!e.keywords?.$seen" class="animate-pulse-dot h-2 w-2 shrink-0 rounded-full bg-brand-600" />
               {{ sender(e) }}
             </span>
             <span class="shrink-0 text-xs text-gray-400">{{ dateOf(e.receivedAt) }}</span>

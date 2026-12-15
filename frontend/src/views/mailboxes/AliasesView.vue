@@ -54,7 +54,7 @@ const addAlias = useMutation({
             <th class="px-5 py-3">Actif</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody class="stagger">
           <tr v-for="a in aliases ?? []" :key="a.id" class="border-b border-gray-100 transition hover:bg-gray-50/60 dark:border-gray-800 dark:hover:bg-gray-800/40">
             <td class="px-5 py-3.5 font-medium">{{ a.address }}</td>
             <td class="px-5 py-3.5 text-gray-600 dark:text-gray-300">{{ a.mailbox_address }}</td>

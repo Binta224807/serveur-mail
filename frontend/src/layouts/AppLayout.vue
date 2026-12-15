@@ -36,43 +36,66 @@ function logout() {
 
 <template>
   <div class="flex min-h-screen">
-    <aside class="flex w-64 flex-col bg-gray-900 text-gray-300 dark:bg-gray-950 dark:ring-1 dark:ring-gray-800">
-      <div class="flex items-center gap-2.5 px-6 py-5">
-        <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600">
-          <Mail class="h-4 w-4 text-white" />
+    <aside
+      class="flex w-64 flex-col bg-gradient-to-b from-gray-950 via-gray-900 to-brand-950/80 text-gray-400 dark:from-gray-950 dark:via-gray-950 dark:to-brand-950/40 dark:ring-1 dark:ring-gray-800"
+    >
+      <div class="flex items-center gap-3 px-6 py-6">
+        <div
+          class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-400 to-brand-600 shadow-lg shadow-brand-600/40"
+        >
+          <Mail class="h-[18px] w-[18px] text-white" />
         </div>
-        <span class="text-lg font-semibold tracking-tight text-white">Mail Platform</span>
+        <div>
+          <span class="block text-base font-semibold tracking-tight text-white">Mail Platform</span>
+          <span class="block text-[11px] font-medium uppercase tracking-widest text-gray-500">Administration</span>
+        </div>
       </div>
 
-      <nav class="flex-1 space-y-1 px-3">
+      <nav class="stagger flex-1 space-y-1 px-3 pt-2">
         <RouterLink
           v-for="link in visibleLinks"
           :key="link.to"
           :to="link.to"
-          class="group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition hover:bg-white/10 hover:text-white"
-          active-class="!bg-brand-600 !text-white shadow-sm"
+          class="group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-200 hover:translate-x-0.5 hover:bg-white/[0.08] hover:text-white"
+          active-class="!translate-x-0 bg-gradient-to-r !from-brand-600 !to-brand-500 !text-white shadow-lg shadow-brand-600/30"
         >
-          <component :is="link.icon" class="h-4 w-4 opacity-70 transition group-hover:opacity-100" />
+          <component
+            :is="link.icon"
+            class="h-4 w-4 opacity-60 transition-all duration-200 group-hover:scale-110 group-hover:opacity-100"
+          />
           {{ link.label }}
         </RouterLink>
       </nav>
 
-      <div class="space-y-1 border-t border-white/10 p-3">
-        <button
-          class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition hover:bg-white/10 hover:text-white"
-          :title="isDark ? 'Mode clair' : 'Mode sombre'"
-          @click="toggle"
-        >
-          <Sun v-if="isDark" class="h-4 w-4 opacity-70" />
-          <Moon v-else class="h-4 w-4 opacity-70" />
-          {{ isDark ? "Mode clair" : "Mode sombre" }}
-        </button>
-        <button
-          class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-gray-400 transition hover:bg-white/10 hover:text-white"
-          @click="logout"
-        >
-          <LogOut class="h-4 w-4 opacity-70" /> Déconnexion
-        </button>
+      <div class="space-y-1 p-3">
+        <div class="rounded-xl bg-white/5 p-3 ring-1 ring-white/10 backdrop-blur">
+          <div class="mb-2 flex items-center gap-2.5 px-1">
+            <div
+              class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-brand-700 text-xs font-semibold text-white"
+            >
+              {{ (auth.user?.email ?? "?")[0].toUpperCase() }}
+            </div>
+            <div class="min-w-0">
+              <p class="truncate text-xs font-medium text-gray-200">{{ auth.user?.email }}</p>
+              <p class="text-[11px] text-gray-500">{{ auth.user?.role }}</p>
+            </div>
+          </div>
+          <button
+            class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-200 hover:bg-white/10 hover:text-white active:scale-[0.98]"
+            :title="isDark ? 'Mode clair' : 'Mode sombre'"
+            @click="toggle"
+          >
+            <Sun v-if="isDark" class="h-4 w-4 opacity-70" />
+            <Moon v-else class="h-4 w-4 opacity-70" />
+            {{ isDark ? "Mode clair" : "Mode sombre" }}
+          </button>
+          <button
+            class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-200 hover:bg-white/10 hover:text-white active:scale-[0.98]"
+            @click="logout"
+          >
+            <LogOut class="h-4 w-4 opacity-70" /> Déconnexion
+          </button>
+        </div>
       </div>
     </aside>
 

@@ -62,7 +62,7 @@ const addMailbox = useMutation({
             <th class="px-5 py-3">Synchro</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody class="stagger">
           <tr
             v-for="m in mailboxes ?? []"
             :key="m.id"

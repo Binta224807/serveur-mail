@@ -66,7 +66,7 @@ function openCompose() {
 
     <div
       v-else
-      class="card flex overflow-hidden"
+      class="card animate-scale-in flex overflow-hidden"
       style="height: calc(100vh - 10rem)"
     >
       <aside class="w-52 shrink-0 overflow-y-auto border-r border-gray-200 bg-gray-50/50 p-3 dark:border-gray-800 dark:bg-gray-950/40">

@@ -22,9 +22,9 @@ async function submit() {
 </script>
 
 <template>
-  <div class="mx-auto max-w-sm space-y-5 pt-10">
+  <div class="animate-scale-in mx-auto max-w-sm space-y-5 pt-10">
     <div class="flex flex-col items-center gap-2 text-center">
-      <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-600/10 dark:text-brand-400">
+      <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 text-white shadow-lg shadow-brand-600/30">
         <Inbox class="h-6 w-6" />
       </div>
       <h2 class="text-lg font-semibold tracking-tight">Connexion à la boîte mail</h2>

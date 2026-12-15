@@ -75,7 +75,7 @@ const roleLabels: Record<string, string> = {
             <th class="px-5 py-3">Statut</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody class="stagger">
           <tr v-for="u in users ?? []" :key="u.id" class="border-b border-gray-100 transition hover:bg-gray-50/60 dark:border-gray-800 dark:hover:bg-gray-800/40">
             <td class="px-5 py-3.5 font-medium">{{ u.email }}</td>
             <td class="px-5 py-3.5 text-gray-600 dark:text-gray-300">{{ u.username }}</td>

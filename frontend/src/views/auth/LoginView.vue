@@ -27,15 +27,26 @@ async function submit() {
 </script>
 
 <template>
-  <div class="flex min-h-screen items-center justify-center bg-gray-950 px-4">
-    <!-- Fond décoratif -->
+  <div class="flex min-h-screen items-center justify-center overflow-hidden bg-gray-950 px-4">
+    <!-- Halos animés en arrière-plan -->
     <div class="pointer-events-none absolute inset-0 overflow-hidden">
-      <div class="absolute -top-40 left-1/2 h-96 w-[42rem] -translate-x-1/2 rounded-full bg-brand-600/20 blur-3xl" />
+      <div
+        class="animate-drift absolute -top-48 left-1/3 h-[28rem] w-[28rem] rounded-full bg-brand-600/25 blur-[100px]"
+      />
+      <div
+        class="animate-drift absolute -bottom-40 right-1/4 h-96 w-96 rounded-full bg-violet-600/15 blur-[100px]"
+        style="animation-delay: -6s"
+      />
+      <div
+        class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,rgb(3_7_18/0.6)_100%)]"
+      />
     </div>
 
-    <div class="relative w-full max-w-sm">
+    <div class="animate-scale-in relative w-full max-w-sm">
       <div class="mb-8 flex flex-col items-center gap-3">
-        <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-600 shadow-lg shadow-brand-600/30">
+        <div
+          class="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-400 to-brand-600 shadow-xl shadow-brand-600/40 ring-1 ring-white/20"
+        >
           <Mail class="h-7 w-7 text-white" />
         </div>
         <h1 class="text-2xl font-semibold tracking-tight text-white">Mail Platform</h1>
@@ -43,7 +54,7 @@ async function submit() {
       </div>
 
       <form
-        class="space-y-5 rounded-2xl border border-gray-800 bg-gray-900/80 p-8 shadow-2xl backdrop-blur"
+        class="space-y-5 rounded-3xl border border-white/10 bg-white/[0.04] p-8 shadow-2xl shadow-black/40 backdrop-blur-xl"
         @submit.prevent="submit"
       >
         <div class="space-y-1.5">
@@ -54,7 +65,7 @@ async function submit() {
             type="email"
             required
             autocomplete="username"
-            class="input w-full !border-gray-700 !bg-gray-800/60 !text-gray-100"
+            class="input w-full !rounded-xl !border-white/10 !bg-white/[0.06] !text-gray-100 focus:!border-brand-400"
           />
         </div>
 
@@ -66,11 +77,15 @@ async function submit() {
             type="password"
             required
             autocomplete="current-password"
-            class="input w-full !border-gray-700 !bg-gray-800/60 !text-gray-100"
+            class="input w-full !rounded-xl !border-white/10 !bg-white/[0.06] !text-gray-100 focus:!border-brand-400"
           />
         </div>
 
-        <p v-if="error" class="rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-400">{{ error }}</p>
+        <Transition name="fade">
+          <p v-if="error" class="rounded-xl bg-red-500/10 px-3 py-2 text-sm text-red-400 ring-1 ring-red-500/20">
+            {{ error }}
+          </p>
+        </Transition>
 
         <button
           type="submit"

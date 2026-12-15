@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useQuery } from "@tanstack/vue-query";
-import { Activity, CheckCircle2, Globe, Mail, Users, XCircle } from "@lucide/vue";
+import { Activity, Globe, Mail, Users, XCircle } from "@lucide/vue";
 
 import api from "@/services/api";
 
@@ -20,12 +20,12 @@ const { data, isLoading, isError } = useQuery({
     <div v-if="isLoading" class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <div v-for="i in 4" :key="i" class="card h-28 animate-pulse bg-gray-100 dark:bg-gray-800/60" />
     </div>
-    <p v-else-if="isError" class="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600 dark:bg-red-500/10 dark:text-red-400">
+    <p v-else-if="isError" class="animate-fade-up rounded-xl bg-red-50 px-4 py-3 text-sm text-red-600 ring-1 ring-red-200 dark:bg-red-500/10 dark:text-red-400 dark:ring-red-500/20">
       Impossible de charger les statistiques.
     </p>
 
-    <div v-else class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <div class="card p-5">
+    <div v-else class="stagger grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div class="card card-hover p-5">
         <div class="flex items-center justify-between">
           <p class="text-sm font-medium text-gray-500">Domaines</p>
           <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-600/10 dark:text-brand-500">
@@ -36,7 +36,7 @@ const { data, isLoading, isError } = useQuery({
         <p class="mt-1 text-xs text-gray-400">{{ data.domains.active }} actifs · {{ data.domains.suspended }} suspendus</p>
       </div>
 
-      <div class="card p-5">
+      <div class="card card-hover p-5">
         <div class="flex items-center justify-between">
           <p class="text-sm font-medium text-gray-500">Boîtes mail</p>
           <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-violet-50 text-violet-600 dark:bg-violet-600/10 dark:text-violet-400">
@@ -49,7 +49,7 @@ const { data, isLoading, isError } = useQuery({
         </p>
       </div>
 
-      <div class="card p-5">
+      <div class="card card-hover p-5">
         <div class="flex items-center justify-between">
           <p class="text-sm font-medium text-gray-500">Utilisateurs</p>
           <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-50 text-amber-600 dark:bg-amber-600/10 dark:text-amber-400">
@@ -60,7 +60,7 @@ const { data, isLoading, isError } = useQuery({
         <p class="mt-1 text-xs text-gray-400">Comptes de la plateforme</p>
       </div>
 
-      <div class="card p-5">
+      <div class="card card-hover p-5">
         <div class="flex items-center justify-between">
           <p class="text-sm font-medium text-gray-500">Moteur Stalwart</p>
           <div
@@ -76,7 +76,10 @@ const { data, isLoading, isError } = useQuery({
           class="mt-2 flex items-center gap-2 text-lg font-semibold"
           :class="data.stalwart.ok ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'"
         >
-          <CheckCircle2 v-if="data.stalwart.ok" class="h-5 w-5" />
+          <span
+            v-if="data.stalwart.ok"
+            class="animate-pulse-dot inline-block h-2 w-2 rounded-full bg-green-500"
+          />
           <XCircle v-else class="h-5 w-5" />
           {{ data.stalwart.ok ? "En ligne" : "Hors ligne" }}
         </p>
