@@ -187,7 +187,9 @@ class StalwartClient:
         return created["id"]
 
     def update_account(self, account_id: str, patch: dict) -> None:
-        self.call("x:Account/set", {"update": {account_id: patch}})
+        result = self.call("x:Account/set", {"update": {account_id: patch}})
+        if rejected := result.get("notUpdated"):
+            raise StalwartError(f"Mise à jour du compte refusée : {rejected}")
 
     def delete_account(self, account_id: str) -> None:
         self.call("x:Account/set", {"destroy": [account_id]})
@@ -202,10 +204,16 @@ class StalwartClient:
         self.update_account(account_id, {"quotas": {"disk": quota_bytes}})
 
     def set_account_aliases(self, account_id: str, aliases: list[str]) -> None:
-        self.update_account(
-            account_id,
-            {"aliases": {str(i): {"address": a} for i, a in enumerate(aliases)}},
-        )
+        """Remplace les alias du compte. Format Stalwart :
+        {"0": {"name": <partie locale>, "domainId": <id du domaine>}}"""
+        domain_ids: dict[str, str] = {}
+        entries = {}
+        for i, address in enumerate(aliases):
+            local, _, domain = address.partition("@")
+            if domain not in domain_ids:
+                domain_ids[domain] = self.ensure_domain(domain)
+            entries[str(i)] = {"name": local, "domainId": domain_ids[domain]}
+        self.update_account(account_id, {"aliases": entries})
 
     # ------------------------------------------------------------------
     # Santé
