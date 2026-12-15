@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Inbox } from "@lucide/vue";
 import { ref } from "vue";
 
 import { useMailStore } from "@/stores/mail";
@@ -21,31 +22,38 @@ async function submit() {
 </script>
 
 <template>
-  <div class="mx-auto max-w-sm space-y-5 rounded-2xl border border-gray-200 bg-white p-8 dark:border-gray-800 dark:bg-gray-900">
-    <h2 class="text-lg font-semibold">Connexion à la boîte mail</h2>
-    <p class="text-sm text-gray-500">
-      Identifiants du compte de messagerie (ex. alice@example.test).
-    </p>
-    <form class="space-y-4" @submit.prevent="submit">
+  <div class="mx-auto max-w-sm space-y-5 pt-10">
+    <div class="flex flex-col items-center gap-2 text-center">
+      <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-600/10 dark:text-brand-400">
+        <Inbox class="h-6 w-6" />
+      </div>
+      <h2 class="text-lg font-semibold tracking-tight">Connexion à la boîte mail</h2>
+      <p class="text-sm text-gray-500">
+        Identifiants du compte de messagerie (ex. alice@example.test).
+      </p>
+    </div>
+    <form class="card space-y-4 p-6" @submit.prevent="submit">
       <input
         v-model="address"
         type="email"
         required
         placeholder="alice@example.test"
-        class="w-full rounded-lg border border-gray-300 bg-transparent px-3 py-2 text-sm dark:border-gray-700"
+        class="input w-full"
       />
       <input
         v-model="password"
         type="password"
         required
         placeholder="Mot de passe"
-        class="w-full rounded-lg border border-gray-300 bg-transparent px-3 py-2 text-sm dark:border-gray-700"
+        class="input w-full"
       />
-      <p v-if="mail.error" class="text-sm text-red-600">{{ mail.error }}</p>
+      <p v-if="mail.error" class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600 dark:bg-red-500/10 dark:text-red-400">
+        {{ mail.error }}
+      </p>
       <button
         type="submit"
         :disabled="loading"
-        class="w-full rounded-lg bg-brand-600 py-2 text-sm font-medium text-white disabled:opacity-50"
+        class="btn-primary w-full justify-center"
       >
         {{ loading ? "Connexion…" : "Ouvrir la boîte" }}
       </button>

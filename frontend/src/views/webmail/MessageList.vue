@@ -163,7 +163,8 @@ function dateOf(iso: string) {
         />
         <button class="min-w-0 flex-1 text-left" @click="mail.openEmail(e.id)">
           <div class="flex items-center justify-between gap-2">
-            <span class="truncate text-sm" :class="e.keywords?.$seen ? 'text-gray-600 dark:text-gray-300' : 'font-semibold'">
+            <span class="flex min-w-0 items-center gap-1.5 truncate text-sm" :class="e.keywords?.$seen ? 'text-gray-600 dark:text-gray-300' : 'font-semibold'">
+              <span v-if="!e.keywords?.$seen" class="h-2 w-2 shrink-0 rounded-full bg-brand-600" />
               {{ sender(e) }}
             </span>
             <span class="shrink-0 text-xs text-gray-400">{{ dateOf(e.receivedAt) }}</span>

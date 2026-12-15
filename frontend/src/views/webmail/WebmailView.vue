@@ -66,10 +66,10 @@ function openCompose() {
 
     <div
       v-else
-      class="flex overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900"
-      style="height: calc(100vh - 12rem)"
+      class="card flex overflow-hidden"
+      style="height: calc(100vh - 10rem)"
     >
-      <aside class="w-52 shrink-0 overflow-y-auto border-r border-gray-200 p-3 dark:border-gray-800">
+      <aside class="w-52 shrink-0 overflow-y-auto border-r border-gray-200 bg-gray-50/50 p-3 dark:border-gray-800 dark:bg-gray-950/40">
         <FolderList />
       </aside>
       <section class="w-[38%] shrink-0 border-r border-gray-200 dark:border-gray-800">

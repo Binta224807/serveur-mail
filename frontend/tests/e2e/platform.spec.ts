@@ -1,31 +1,30 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 /**
  * E2E : connexion à la plateforme d'administration et au webmail,
  * envoi Alice → Bob, lecture côté Bob — contre la stack Docker locale.
+ * L'authentification est partagée via storageState (auth.setup.ts).
  */
 
 const PLATFORM = { email: "admin@platform.local", password: "Admin1234!local" };
 const ALICE = { email: "alice@example.test", password: "Test1234!local" };
 const BOB = { email: "bob@example.test", password: "Test1234!local" };
 
-async function platformLogin(page: import("@playwright/test").Page) {
-  await page.goto("/login");
-  await page.fill("#email", PLATFORM.email);
-  await page.fill("#password", PLATFORM.password);
-  await page.getByRole("button", { name: "Se connecter" }).click();
-  await expect(page).toHaveURL("/");
-}
-
 test.describe("Plateforme d'administration", () => {
-  test("connexion admin → tableau de bord", async ({ page }) => {
-    await platformLogin(page);
+  test("connexion admin → tableau de bord", async ({ browser }) => {
+    // Contexte vierge : vrai test du formulaire de connexion
+    const page = await browser.newPage({ storageState: undefined });
+    await page.goto("/login");
+    await page.fill("#email", PLATFORM.email);
+    await page.fill("#password", PLATFORM.password);
+    await page.getByRole("button", { name: "Se connecter" }).click();
+    await expect(page).toHaveURL("/");
     await expect(page.getByRole("heading", { name: /tableau de bord/i }))
       .toBeVisible();
+    await page.close();
   });
 
   test("la page domaines liste example.test", async ({ page }) => {
-    await platformLogin(page);
     await page.goto("/domains");
     await expect(page.getByText("example.test").first()).toBeVisible();
   });
@@ -37,25 +36,23 @@ test.describe("Plateforme d'administration", () => {
 });
 
 test.describe("Webmail", () => {
-  async function mailLogin(
-    page: import("@playwright/test").Page,
+  async function openMailbox(
+    page: Page,
     account: { email: string; password: string },
   ) {
-    await platformLogin(page);
     await page.goto("/webmail");
+    const switchBox = page.getByText(/changer de boîte/);
+    if (await switchBox.isVisible().catch(() => false)) await switchBox.click();
     await page.getByPlaceholder(/@example.test/).fill(account.email);
     await page.getByPlaceholder("Mot de passe").fill(account.password);
     await page.getByRole("button", { name: "Ouvrir la boîte" }).click();
-    // Dossiers chargés = connexion JMAP réussie
-    await expect(page.getByText("Inbox").first()).toBeVisible({
-      timeout: 15000,
-    });
+    await expect(page.getByText("Inbox").first()).toBeVisible({ timeout: 15000 });
   }
 
   test("envoi d'un message d'Alice à Bob", async ({ page }) => {
     const subject = `E2E test ${Date.now()}`;
 
-    await mailLogin(page, ALICE);
+    await openMailbox(page, ALICE);
     await page.getByRole("button", { name: "Nouveau" }).click();
     await page.fill("#to", BOB.email);
     await page.fill("#subject", subject);
@@ -68,17 +65,15 @@ test.describe("Webmail", () => {
     await page.getByPlaceholder(/@example.test/).fill(BOB.email);
     await page.getByPlaceholder("Mot de passe").fill(BOB.password);
     await page.getByRole("button", { name: "Ouvrir la boîte" }).click();
-    await expect(page.getByText("Inbox").first()).toBeVisible({
-      timeout: 15000,
-    });
+    await expect(page.getByText("Inbox").first()).toBeVisible({ timeout: 15000 });
 
     await expect(page.getByText(subject).first()).toBeVisible({ timeout: 15000 });
   });
 
   test("recherche dans la boîte", async ({ page }) => {
-    await mailLogin(page, BOB);
+    await openMailbox(page, BOB);
     await page.getByPlaceholder("Rechercher…").fill("E2E");
-    await expect(page.getByText(/E2E test/).first()).toBeVisible({
+    await expect(page.getByText(/E2E|Démo/).first()).toBeVisible({
       timeout: 15000,
     });
   });

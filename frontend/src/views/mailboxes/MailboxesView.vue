@@ -36,50 +36,56 @@ const addMailbox = useMutation({
 
 <template>
   <div class="space-y-6">
-    <div class="flex items-center justify-between">
-      <h1 class="text-2xl font-semibold">Boîtes mail</h1>
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h1 class="text-2xl font-semibold tracking-tight">Boîtes mail</h1>
+        <p class="mt-1 text-sm text-gray-500">Comptes de messagerie synchronisés avec Stalwart</p>
+      </div>
       <form class="flex gap-2" @submit.prevent="addMailbox.mutate()">
-        <input
-          v-model="localPart"
-          placeholder="alice"
-          class="w-36 rounded-lg border border-gray-300 bg-transparent px-3 py-2 text-sm dark:border-gray-700"
-        />
-        <select
-          v-model="domainId"
-          required
-          class="rounded-lg border border-gray-300 bg-transparent px-3 py-2 text-sm dark:border-gray-700"
-        >
+        <input v-model="localPart" placeholder="alice" class="input w-36" />
+        <select v-model="domainId" required class="input">
           <option :value="null" disabled>@domaine</option>
           <option v-for="d in domains ?? []" :key="d.id" :value="d.id">@{{ d.name }}</option>
         </select>
-        <input
-          v-model="password"
-          type="password"
-          placeholder="Mot de passe"
-          class="w-44 rounded-lg border border-gray-300 bg-transparent px-3 py-2 text-sm dark:border-gray-700"
-        />
-        <button class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white" type="submit">
-          Créer
-        </button>
+        <input v-model="password" type="password" placeholder="Mot de passe" class="input w-44" />
+        <button class="btn-primary" type="submit">Créer</button>
       </form>
     </div>
 
-    <p v-if="isLoading" class="text-gray-500">Chargement…</p>
-    <table v-else class="w-full text-left text-sm">
-      <thead class="border-b border-gray-200 text-gray-500 dark:border-gray-800">
-        <tr><th class="py-2">Adresse</th><th>Statut</th><th>Synchro</th></tr>
-      </thead>
-      <tbody>
-        <tr
-          v-for="m in mailboxes ?? []"
-          :key="m.id"
-          class="border-b border-gray-100 dark:border-gray-800"
-        >
-          <td class="py-2 font-medium">{{ m.address }}</td>
-          <td>{{ m.status }}</td>
-          <td>{{ m.stalwart_synced ? "✓" : "…" }}</td>
-        </tr>
-      </tbody>
-    </table>
+    <p v-if="isLoading" class="text-sm text-gray-500">Chargement…</p>
+    <div v-else class="card overflow-hidden">
+      <table class="w-full text-left text-sm">
+        <thead class="border-b border-gray-200 bg-gray-50/60 text-xs font-medium uppercase tracking-wide text-gray-500 dark:border-gray-800 dark:bg-gray-800/40 dark:text-gray-400">
+          <tr>
+            <th class="px-5 py-3">Adresse</th>
+            <th class="px-5 py-3">Statut</th>
+            <th class="px-5 py-3">Synchro</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            v-for="m in mailboxes ?? []"
+            :key="m.id"
+            class="border-b border-gray-100 transition hover:bg-gray-50/60 dark:border-gray-800 dark:hover:bg-gray-800/40"
+          >
+            <td class="px-5 py-3.5 font-medium">{{ m.address }}</td>
+            <td class="px-5 py-3.5">
+              <span
+                class="badge"
+                :class="m.status === 'active'
+                  ? 'bg-green-50 text-green-700 dark:bg-green-600/10 dark:text-green-400'
+                  : 'bg-amber-50 text-amber-700 dark:bg-amber-600/10 dark:text-amber-400'"
+              >
+                {{ m.status }}
+              </span>
+            </td>
+            <td class="px-5 py-3.5">
+              <span v-if="m.stalwart_synced" class="font-medium text-green-600" title="Synchronisé avec Stalwart">✓</span>
+              <span v-else class="text-gray-400">…</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 </template>
