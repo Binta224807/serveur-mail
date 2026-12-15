@@ -35,6 +35,20 @@ api.interceptors.response.use(
 
 export default api;
 
+const fieldLabels: Record<string, string> = {
+  password: "Mot de passe",
+  new_password: "Nouveau mot de passe",
+  current_password: "Mot de passe actuel",
+  local_part: "Adresse (partie avant @)",
+  domain: "Domaine",
+  email: "E-mail",
+  username: "Identifiant",
+  address: "Adresse",
+  mailbox: "Boîte",
+  name: "Nom",
+  quota_bytes: "Quota",
+};
+
 /** Extrait un message lisible depuis une erreur DRF/axios. */
 export function apiError(e: unknown, fallback = "Une erreur est survenue."): string {
   if (!axios.isAxiosError(e)) return fallback;
@@ -43,8 +57,11 @@ export function apiError(e: unknown, fallback = "Une erreur est survenue."): str
   if (typeof data === "string") return data;
   if (typeof data.detail === "string") return data.detail;
   // Erreurs de validation DRF : { champ: ["msg", ...] }
-  const first = Object.values(data)[0];
-  if (Array.isArray(first) && typeof first[0] === "string") return first[0];
-  if (typeof first === "string") return first;
-  return fallback;
+  const entries = Object.entries(data);
+  if (!entries.length) return fallback;
+  const [field, msgs] = entries[0];
+  const msg = Array.isArray(msgs) ? String(msgs[0]) : String(msgs);
+  const label = fieldLabels[field];
+  if (field === "non_field_errors" || !label) return msg;
+  return `${label} : ${msg}`;
 }

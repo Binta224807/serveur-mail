@@ -58,7 +58,7 @@ const resetPassword = useMutation({
   mutationFn: (id: number) => {
     const pwd = window.prompt("Nouveau mot de passe de la boîte :");
     if (!pwd) return Promise.reject(new Error("cancelled"));
-    if (pwd.length < 8) return Promise.reject(new Error("8 caractères minimum."));
+    if (pwd.length < 12) return Promise.reject(new Error("Mot de passe : 12 caractères minimum."));
     return api.post(`/mailboxes/${id}/reset_password/`, { password: pwd });
   },
   onError: (e) => {
@@ -87,7 +87,14 @@ function confirmDelete(address: string, id: number) {
           <option :value="null" disabled>@domaine</option>
           <option v-for="d in domains ?? []" :key="d.id" :value="d.id">@{{ d.name }}</option>
         </select>
-        <input v-model="password" type="password" placeholder="Mot de passe" class="input w-44" required />
+        <input
+          v-model="password"
+          type="password"
+          placeholder="Mot de passe (12 caractères min.)"
+          minlength="12"
+          class="input w-52"
+          required
+        />
         <button class="btn-primary" type="submit" :disabled="addMailbox.isPending.value">Créer</button>
       </form>
     </div>

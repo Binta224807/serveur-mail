@@ -46,9 +46,9 @@ class ChangePasswordView(APIView):
                 {"detail": "Mot de passe actuel incorrect."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
-        if len(new) < 8:
+        if len(new) < 12:
             return Response(
-                {"detail": "Le nouveau mot de passe doit faire au moins 8 caractères."},
+                {"detail": "Le nouveau mot de passe doit faire au moins 12 caractères."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
         request.user.set_password(new)

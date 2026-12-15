@@ -110,9 +110,9 @@ async function changePassword() {
           v-model="newPassword"
           type="password"
           required
-          minlength="8"
+          minlength="12"
           autocomplete="new-password"
-          placeholder="Nouveau mot de passe (8 caractères min.)"
+          placeholder="Nouveau mot de passe (12 caractères min.)"
           class="input w-full"
         />
         <input

@@ -78,7 +78,7 @@ const roles = [
       <form class="flex gap-2" @submit.prevent="addUser.mutate()">
         <input v-model="username" required placeholder="Identifiant" class="input w-32" />
         <input v-model="email" required type="email" placeholder="email@…" class="input w-44" />
-        <input v-model="password" required type="password" placeholder="Mot de passe" class="input w-36" />
+        <input v-model="password" required type="password" minlength="12" placeholder="Mot de passe (12 min.)" class="input w-44" />
         <select v-model="role" class="input">
           <option v-for="r in roles" :key="r.value" :value="r.value">{{ r.label }}</option>
         </select>
