@@ -34,3 +34,17 @@ api.interceptors.response.use(
 );
 
 export default api;
+
+/** Extrait un message lisible depuis une erreur DRF/axios. */
+export function apiError(e: unknown, fallback = "Une erreur est survenue."): string {
+  if (!axios.isAxiosError(e)) return fallback;
+  const data = e.response?.data;
+  if (!data) return e.message === "Network Error" ? "Serveur injoignable." : fallback;
+  if (typeof data === "string") return data;
+  if (typeof data.detail === "string") return data.detail;
+  // Erreurs de validation DRF : { champ: ["msg", ...] }
+  const first = Object.values(data)[0];
+  if (Array.isArray(first) && typeof first[0] === "string") return first[0];
+  if (typeof first === "string") return first;
+  return fallback;
+}

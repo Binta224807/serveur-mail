@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import { useMutation, useQuery, useQueryClient } from "@tanstack/vue-query";
-import { BadgeCheck, ChevronDown, ChevronUp, CircleCheck, CircleAlert } from "@lucide/vue";
+import { BadgeCheck, ChevronDown, ChevronUp, CircleCheck, CircleAlert, Pause, Play, Trash2 } from "@lucide/vue";
 import { ref } from "vue";
 
-import api from "@/services/api";
+import api, { apiError } from "@/services/api";
+import { useAuthStore } from "@/stores/auth";
 
+const auth = useAuthStore();
 const newDomain = ref("");
+const error = ref("");
 const queryClient = useQueryClient();
 const expandedId = ref<number | null>(null);
 const instructions = ref<Record<string, unknown> | null>(null);
@@ -15,23 +18,49 @@ const { data: domains, isLoading } = useQuery({
   queryFn: async () => (await api.get("/domains/")).data.results,
 });
 
+function fail(e: unknown) {
+  error.value = apiError(e);
+}
+
 const addDomain = useMutation({
-  mutationFn: (name: string) => api.post("/domains/", { name }),
+  mutationFn: (name: string) => {
+    error.value = "";
+    return api.post("/domains/", { name });
+  },
   onSuccess: () => {
     newDomain.value = "";
     queryClient.invalidateQueries({ queryKey: ["domains"] });
   },
+  onError: fail,
 });
 
 const checkDns = useMutation({
   mutationFn: (id: number) => api.post(`/domains/${id}/check_dns/`),
   onSuccess: () => queryClient.invalidateQueries({ queryKey: ["domains"] }),
+  onError: fail,
 });
 
 const verify = useMutation({
   mutationFn: (id: number) => api.post(`/domains/${id}/verify/`),
   onSuccess: () => queryClient.invalidateQueries({ queryKey: ["domains"] }),
+  onError: fail,
 });
+
+const domainAction = useMutation({
+  mutationFn: ({ id, op }: { id: number; op: "suspend" | "activate" | "delete" }) => {
+    error.value = "";
+    if (op === "delete") return api.delete(`/domains/${id}/`);
+    return api.post(`/domains/${id}/${op}/`);
+  },
+  onSuccess: () => queryClient.invalidateQueries({ queryKey: ["domains"] }),
+  onError: fail,
+});
+
+function confirmDelete(name: string, id: number) {
+  if (window.confirm(`Supprimer le domaine ${name} et toutes ses boîtes/alias ?`)) {
+    domainAction.mutate({ id, op: "delete" });
+  }
+}
 
 async function toggleInstructions(id: number) {
   if (expandedId.value === id) {
@@ -54,10 +83,14 @@ async function toggleInstructions(id: number) {
         <p class="mt-1 text-sm text-gray-500">Domaines hébergés sur la plateforme</p>
       </div>
       <form class="flex gap-2" @submit.prevent="addDomain.mutate(newDomain)">
-        <input v-model="newDomain" placeholder="example.test" class="input w-56" />
-        <button class="btn-primary" type="submit">Ajouter</button>
+        <input v-model="newDomain" placeholder="example.test" class="input w-56" required />
+        <button class="btn-primary" type="submit" :disabled="addDomain.isPending.value">Ajouter</button>
       </form>
     </div>
+
+    <p v-if="error" class="animate-fade-up rounded-xl bg-red-50 px-4 py-3 text-sm text-red-600 ring-1 ring-red-200 dark:bg-red-500/10 dark:text-red-400 dark:ring-red-500/20">
+      {{ error }}
+    </p>
 
     <p v-if="isLoading" class="text-sm text-gray-500">Chargement…</p>
     <div v-else class="card overflow-hidden">
@@ -85,9 +118,9 @@ async function toggleInstructions(id: number) {
                   class="badge"
                   :class="d.status === 'active'
                     ? 'bg-green-50 text-green-700 dark:bg-green-600/10 dark:text-green-400'
-                    : 'bg-amber-50 text-amber-700 dark:bg-amber-600/10 dark:text-amber-400'"
+                    : 'bg-red-50 text-red-700 dark:bg-red-600/10 dark:text-red-400'"
                 >
-                  {{ d.status }}
+                  {{ d.status === "active" ? "Actif" : "Suspendu" }}
                 </span>
               </td>
               <td class="px-5 py-3.5">
@@ -128,6 +161,32 @@ async function toggleInstructions(id: number) {
                   <ChevronUp v-if="expandedId === d.id" class="h-3.5 w-3.5" />
                   <ChevronDown v-else class="h-3.5 w-3.5" />
                 </button>
+                <template v-if="auth.isAdmin">
+                  <button
+                    v-if="d.status === 'active'"
+                    class="rounded-lg p-1.5 text-gray-400 transition hover:bg-amber-50 hover:text-amber-600 dark:hover:bg-amber-600/10"
+                    title="Suspendre le domaine"
+                    @click="domainAction.mutate({ id: d.id, op: 'suspend' })"
+                  >
+                    <Pause class="h-4 w-4" />
+                  </button>
+                  <button
+                    v-else
+                    class="rounded-lg p-1.5 text-gray-400 transition hover:bg-green-50 hover:text-green-600 dark:hover:bg-green-600/10"
+                    title="Réactiver le domaine"
+                    @click="domainAction.mutate({ id: d.id, op: 'activate' })"
+                  >
+                    <Play class="h-4 w-4" />
+                  </button>
+                  <button
+                    v-if="!d.is_service_domain"
+                    class="rounded-lg p-1.5 text-gray-400 transition hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-600/10"
+                    title="Supprimer le domaine"
+                    @click="confirmDelete(d.name, d.id)"
+                  >
+                    <Trash2 class="h-4 w-4" />
+                  </button>
+                </template>
               </td>
             </tr>
             <tr v-if="expandedId === d.id" class="border-b border-gray-100 dark:border-gray-800">

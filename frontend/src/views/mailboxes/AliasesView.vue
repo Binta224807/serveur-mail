@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { useMutation, useQuery, useQueryClient } from "@tanstack/vue-query";
+import { Pause, Play, Trash2 } from "@lucide/vue";
 import { ref } from "vue";
 
-import api from "@/services/api";
+import api, { apiError } from "@/services/api";
 
 const address = ref("");
 const mailboxId = ref<number | null>(null);
+const error = ref("");
 const queryClient = useQueryClient();
 
 const { data: mailboxes } = useQuery({
@@ -18,13 +20,40 @@ const { data: aliases, isLoading } = useQuery({
   queryFn: async () => (await api.get("/aliases/")).data.results,
 });
 
+function fail(e: unknown) {
+  error.value = apiError(e);
+}
+
 const addAlias = useMutation({
-  mutationFn: () => api.post("/aliases/", { address: address.value, mailbox: mailboxId.value }),
+  mutationFn: () => {
+    error.value = "";
+    return api.post("/aliases/", { address: address.value, mailbox: mailboxId.value });
+  },
   onSuccess: () => {
     address.value = "";
     queryClient.invalidateQueries({ queryKey: ["aliases"] });
   },
+  onError: fail,
 });
+
+const toggleActive = useMutation({
+  mutationFn: (a: { id: number; is_active: boolean }) =>
+    api.patch(`/aliases/${a.id}/`, { is_active: !a.is_active }),
+  onSuccess: () => queryClient.invalidateQueries({ queryKey: ["aliases"] }),
+  onError: fail,
+});
+
+const removeAlias = useMutation({
+  mutationFn: (id: number) => api.delete(`/aliases/${id}/`),
+  onSuccess: () => queryClient.invalidateQueries({ queryKey: ["aliases"] }),
+  onError: fail,
+});
+
+function confirmDelete(a: { id: number; address: string }) {
+  if (window.confirm(`Supprimer l'alias ${a.address} ?`)) {
+    removeAlias.mutate(a.id);
+  }
+}
 </script>
 
 <template>
@@ -40,9 +69,13 @@ const addAlias = useMutation({
           <option :value="null" disabled>Vers la boîte…</option>
           <option v-for="m in mailboxes ?? []" :key="m.id" :value="m.id">{{ m.address }}</option>
         </select>
-        <button class="btn-primary" type="submit">Créer</button>
+        <button class="btn-primary" type="submit" :disabled="addAlias.isPending.value">Créer</button>
       </form>
     </div>
+
+    <p v-if="error" class="animate-fade-up rounded-xl bg-red-50 px-4 py-3 text-sm text-red-600 ring-1 ring-red-200 dark:bg-red-500/10 dark:text-red-400 dark:ring-red-500/20">
+      {{ error }}
+    </p>
 
     <p v-if="isLoading" class="text-sm text-gray-500">Chargement…</p>
     <div v-else class="card overflow-hidden">
@@ -52,6 +85,7 @@ const addAlias = useMutation({
             <th class="px-5 py-3">Alias</th>
             <th class="px-5 py-3">Destination</th>
             <th class="px-5 py-3">Actif</th>
+            <th class="px-5 py-3 text-right">Actions</th>
           </tr>
         </thead>
         <tbody class="stagger">
@@ -68,9 +102,31 @@ const addAlias = useMutation({
                 {{ a.is_active ? "Oui" : "Non" }}
               </span>
             </td>
+            <td class="px-5 py-3.5">
+              <div class="flex items-center justify-end gap-1">
+                <button
+                  class="rounded-lg p-2 text-gray-400 transition hover:bg-amber-50 hover:text-amber-600 dark:hover:bg-amber-600/10"
+                  :title="a.is_active ? 'Désactiver l\u2019alias' : 'Réactiver l\u2019alias'"
+                  @click="toggleActive.mutate(a)"
+                >
+                  <Pause v-if="a.is_active" class="h-4 w-4" />
+                  <Play v-else class="h-4 w-4" />
+                </button>
+                <button
+                  class="rounded-lg p-2 text-gray-400 transition hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-600/10"
+                  title="Supprimer l'alias"
+                  @click="confirmDelete(a)"
+                >
+                  <Trash2 class="h-4 w-4" />
+                </button>
+              </div>
+            </td>
           </tr>
         </tbody>
       </table>
+      <p v-if="!(aliases ?? []).length" class="px-5 py-8 text-center text-sm text-gray-400">
+        Aucun alias — créez-en un ci-dessus.
+      </p>
     </div>
   </div>
 </template>

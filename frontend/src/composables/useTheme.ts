@@ -25,5 +25,8 @@ export function useTheme() {
   function toggle() {
     isDark.value = !isDark.value;
   }
-  return { isDark, toggle };
+  function setDark(value: boolean) {
+    isDark.value = value;
+  }
+  return { isDark, toggle, setDark };
 }

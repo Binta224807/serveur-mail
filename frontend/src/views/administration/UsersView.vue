@@ -1,14 +1,16 @@
 <script setup lang="ts">
 import { useMutation, useQuery, useQueryClient } from "@tanstack/vue-query";
+import { Pause, Play, Trash2 } from "@lucide/vue";
 import { ref } from "vue";
 
-import api from "@/services/api";
+import api, { apiError } from "@/services/api";
 import { roleLabel } from "@/utils/labels";
 
 const email = ref("");
 const username = ref("");
 const password = ref("");
 const role = ref("user");
+const error = ref("");
 const queryClient = useQueryClient();
 
 const { data: users, isLoading } = useQuery({
@@ -16,21 +18,47 @@ const { data: users, isLoading } = useQuery({
   queryFn: async () => (await api.get("/users/")).data.results,
 });
 
+function fail(e: unknown) {
+  error.value = apiError(e);
+}
+
 const addUser = useMutation({
-  mutationFn: () =>
-    api.post("/users/", {
+  mutationFn: () => {
+    error.value = "";
+    return api.post("/users/", {
       email: email.value,
       username: username.value,
       password: password.value,
       role: role.value,
-    }),
+    });
+  },
   onSuccess: () => {
     email.value = "";
     username.value = "";
     password.value = "";
     queryClient.invalidateQueries({ queryKey: ["users"] });
   },
+  onError: fail,
 });
+
+const toggleSuspend = useMutation({
+  mutationFn: (u: { id: number; is_suspended: boolean }) =>
+    api.patch(`/users/${u.id}/`, { is_suspended: !u.is_suspended }),
+  onSuccess: () => queryClient.invalidateQueries({ queryKey: ["users"] }),
+  onError: fail,
+});
+
+const removeUser = useMutation({
+  mutationFn: (id: number) => api.delete(`/users/${id}/`),
+  onSuccess: () => queryClient.invalidateQueries({ queryKey: ["users"] }),
+  onError: fail,
+});
+
+function confirmDelete(u: { id: number; email: string }) {
+  if (window.confirm(`Supprimer le compte ${u.email} ?`)) {
+    removeUser.mutate(u.id);
+  }
+}
 
 const roles = [
   { value: "super_admin", label: "Super administrateur" },
@@ -54,9 +82,13 @@ const roles = [
         <select v-model="role" class="input">
           <option v-for="r in roles" :key="r.value" :value="r.value">{{ r.label }}</option>
         </select>
-        <button class="btn-primary" type="submit">Créer</button>
+        <button class="btn-primary" type="submit" :disabled="addUser.isPending.value">Créer</button>
       </form>
     </div>
+
+    <p v-if="error" class="animate-fade-up rounded-xl bg-red-50 px-4 py-3 text-sm text-red-600 ring-1 ring-red-200 dark:bg-red-500/10 dark:text-red-400 dark:ring-red-500/20">
+      {{ error }}
+    </p>
 
     <p v-if="isLoading" class="text-sm text-gray-500">Chargement…</p>
     <div v-else class="card overflow-hidden">
@@ -67,6 +99,7 @@ const roles = [
             <th class="px-5 py-3">Identifiant</th>
             <th class="px-5 py-3">Rôle</th>
             <th class="px-5 py-3">Statut</th>
+            <th class="px-5 py-3 text-right">Actions</th>
           </tr>
         </thead>
         <tbody class="stagger">
@@ -96,6 +129,25 @@ const roles = [
               >
                 {{ u.is_suspended ? "Suspendu" : u.is_active ? "Actif" : "Inactif" }}
               </span>
+            </td>
+            <td class="px-5 py-3.5">
+              <div class="flex items-center justify-end gap-1">
+                <button
+                  class="rounded-lg p-2 text-gray-400 transition hover:bg-amber-50 hover:text-amber-600 dark:hover:bg-amber-600/10"
+                  :title="u.is_suspended ? 'Réactiver le compte' : 'Suspendre le compte'"
+                  @click="toggleSuspend.mutate(u)"
+                >
+                  <Play v-if="u.is_suspended" class="h-4 w-4" />
+                  <Pause v-else class="h-4 w-4" />
+                </button>
+                <button
+                  class="rounded-lg p-2 text-gray-400 transition hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-600/10"
+                  title="Supprimer le compte"
+                  @click="confirmDelete(u)"
+                >
+                  <Trash2 class="h-4 w-4" />
+                </button>
+              </div>
             </td>
           </tr>
         </tbody>
