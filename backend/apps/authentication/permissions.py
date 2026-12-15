@@ -109,4 +109,6 @@ def check_domain_write(user, domain_id) -> bool:
     """Un domain_manager ne peut écrire que dans ses domaines assignés."""
     if is_full_access(user):
         return True
-    return assigned_domain_ids(user).filter(id=domain_id).exists()
+    return DomainAssignment.objects.filter(
+        user=user, domain_id=domain_id
+    ).exists()

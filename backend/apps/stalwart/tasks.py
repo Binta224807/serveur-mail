@@ -5,6 +5,7 @@ après un échec ne crée pas de doublon côté Stalwart.
 """
 
 import logging
+import re
 
 from celery import shared_task
 
@@ -57,7 +58,9 @@ def sync_mailbox(self, mailbox_pk: int) -> None:
             client.set_account_quota(account_id, mailbox.quota_bytes)
     except StalwartError as exc:
         logger.warning("sync_mailbox(%s) échoué : %s", mailbox.address, exc)
-        mailbox.sync_error = str(exc)
+        # Extraire la description lisible de l'erreur JMAP si présente
+        m = re.search(r"description['\"]:\s*['\"]([^'\"]+)", str(exc))
+        mailbox.sync_error = m.group(1) if m else str(exc)
         mailbox.save(update_fields=["sync_error", "updated_at"])
         raise self.retry(exc=exc) from exc
     else:
