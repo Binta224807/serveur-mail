@@ -79,7 +79,7 @@ async function toggleInstructions(id: number) {
   <div class="space-y-6">
     <div class="flex flex-wrap items-center justify-between gap-4">
       <div>
-        <h1 class="text-2xl font-semibold tracking-tight">Domaines</h1>
+        <h1 class="text-3xl font-bold tracking-tight">Domaines</h1>
         <p class="mt-1 text-sm text-gray-500">Domaines hébergés sur la plateforme</p>
       </div>
       <form class="flex gap-2" @submit.prevent="addDomain.mutate(newDomain)">
@@ -93,9 +93,9 @@ async function toggleInstructions(id: number) {
     </p>
 
     <p v-if="isLoading" class="text-sm text-gray-500">Chargement…</p>
-    <div v-else class="card overflow-hidden">
+    <div v-else class="card overflow-x-auto">
       <table class="w-full text-left text-sm">
-        <thead class="border-b border-gray-200 bg-gray-50/60 text-xs font-medium uppercase tracking-wide text-gray-500 dark:border-gray-800 dark:bg-gray-800/40 dark:text-gray-400">
+        <thead class="border-b border-gray-200 bg-white/40 text-xs font-semibold uppercase tracking-wider text-slate-400 dark:border-gray-800 dark:bg-gray-800/40 dark:text-gray-400">
           <tr>
             <th class="px-5 py-3">Domaine</th>
             <th class="px-5 py-3">Statut</th>
@@ -106,7 +106,7 @@ async function toggleInstructions(id: number) {
         </thead>
         <tbody class="stagger">
           <template v-for="d in domains ?? []" :key="d.id">
-            <tr class="border-b border-gray-100 transition hover:bg-gray-50/60 dark:border-gray-800 dark:hover:bg-gray-800/40">
+            <tr class="border-b border-gray-100 transition hover:bg-brand-50/50 dark:border-gray-800 dark:hover:bg-gray-800/40">
               <td class="px-5 py-3.5 font-medium">
                 {{ d.name }}
                 <span v-if="d.is_service_domain" class="badge ml-2 bg-brand-50 text-brand-700 dark:bg-brand-600/10 dark:text-brand-400">

@@ -18,11 +18,11 @@ const roleIcon: Record<string, typeof Inbox> = {
 </script>
 
 <template>
-  <nav class="stagger space-y-1">
+  <nav class="stagger flex gap-1 lg:flex-col lg:space-y-1">
     <button
       v-for="mb in mail.mailboxes"
       :key="mb.id"
-      class="flex w-full items-center justify-between rounded-lg px-3 py-2 text-sm transition-all duration-150 hover:translate-x-0.5 hover:bg-gray-100 dark:hover:bg-gray-800"
+      class="flex shrink-0 items-center justify-between gap-2 whitespace-nowrap rounded-xl px-3 py-2 text-sm transition-all duration-150 hover:bg-white/70 hover:shadow-soft lg:w-full lg:hover:translate-x-0.5 dark:hover:bg-gray-800"
       :class="mb.id === mail.currentMailboxId ? 'bg-white/80 font-medium text-brand-700 backdrop-blur-sm shadow-sm ring-1 ring-gray-200 dark:bg-gray-800 dark:text-brand-400 dark:ring-gray-700' : 'text-gray-600 dark:text-gray-300'"
       @click="mail.selectMailbox(mb.id)"
     >

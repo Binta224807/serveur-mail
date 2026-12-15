@@ -9,12 +9,12 @@
 }
 
 body {
-  @apply bg-[#eef1f8] text-gray-900 antialiased dark:bg-gray-950 dark:text-gray-100;
+  @apply bg-surface-50 text-slate-800 antialiased dark:bg-gray-950 dark:text-gray-100;
   font-family: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
 
-/* Aurore colorée derrière les surfaces en verre */
+/* Aurore bleutée derrière les surfaces en verre */
 body::before {
   content: "";
   position: fixed;
@@ -22,44 +22,46 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 90% 60% at 15% -10%, rgb(59 111 224 / 0.16), transparent 60%),
-    radial-gradient(ellipse 60% 50% at 90% 5%, rgb(139 92 246 / 0.12), transparent 60%),
-    radial-gradient(ellipse 70% 55% at 55% 110%, rgb(56 189 248 / 0.10), transparent 60%);
+    radial-gradient(ellipse 90% 60% at 15% -10%, rgb(59 130 246 / 0.14), transparent 60%),
+    radial-gradient(ellipse 60% 50% at 92% 8%, rgb(96 150 250 / 0.12), transparent 60%),
+    radial-gradient(ellipse 70% 55% at 55% 112%, rgb(125 170 252 / 0.10), transparent 60%),
+    radial-gradient(ellipse 45% 40% at 80% 60%, rgb(139 92 246 / 0.06), transparent 60%);
 }
 .dark body::before {
   background:
-    radial-gradient(ellipse 90% 60% at 15% -10%, rgb(59 111 224 / 0.14), transparent 60%),
-    radial-gradient(ellipse 60% 50% at 90% 5%, rgb(139 92 246 / 0.10), transparent 60%),
-    radial-gradient(ellipse 70% 55% at 55% 110%, rgb(56 189 248 / 0.07), transparent 60%);
+    radial-gradient(ellipse 90% 60% at 15% -10%, rgb(59 130 246 / 0.15), transparent 60%),
+    radial-gradient(ellipse 60% 50% at 92% 8%, rgb(139 92 246 / 0.10), transparent 60%),
+    radial-gradient(ellipse 70% 55% at 55% 112%, rgb(56 189 248 / 0.07), transparent 60%);
 }
 
 @layer components {
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-brand-500 to-brand-600 px-4 py-2 text-sm font-medium text-white shadow-md shadow-brand-600/25 transition-all duration-150 hover:shadow-lg hover:shadow-brand-600/35 hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 active:scale-[0.97] active:shadow-sm disabled:opacity-50 disabled:hover:brightness-100 dark:focus:ring-offset-gray-950;
+    @apply inline-flex items-center justify-center gap-2 rounded-2xl bg-brand-500 px-5 py-2.5 text-sm font-semibold text-white shadow-glow transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lift hover:brightness-110 focus:outline-none focus:ring-4 focus:ring-brand-500/30 active:translate-y-0 active:scale-[0.98] active:shadow-soft disabled:pointer-events-none disabled:opacity-50;
+    background-image: linear-gradient(180deg, #6196fa 0%, #3b82f6 50%, #2563eb 100%);
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-white/60 bg-white/60 px-4 py-2 text-sm font-medium text-gray-700 shadow-sm backdrop-blur-md transition-all duration-150 hover:border-white hover:bg-white/85 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 active:scale-[0.97] disabled:opacity-50 dark:border-white/10 dark:bg-white/[0.06] dark:text-gray-200 dark:hover:bg-white/[0.1] dark:focus:ring-offset-gray-950;
+    @apply inline-flex items-center justify-center gap-2 rounded-2xl border border-white/70 bg-white/70 px-5 py-2.5 text-sm font-semibold text-slate-600 shadow-soft backdrop-blur-xl transition-all duration-200 hover:-translate-y-0.5 hover:bg-white hover:text-brand-600 hover:shadow-lift focus:outline-none focus:ring-4 focus:ring-brand-500/20 active:translate-y-0 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 dark:border-white/10 dark:bg-white/[0.06] dark:text-gray-200 dark:hover:bg-white/[0.1];
   }
 
   .btn-ghost {
-    @apply inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-gray-500 transition-all duration-150 hover:bg-gray-100 hover:text-gray-700 active:scale-[0.97] dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-200;
+    @apply inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-sm font-medium text-slate-500 transition-all duration-150 hover:bg-brand-50 hover:text-brand-600 active:scale-[0.97] dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-200;
   }
 
   .input {
-    @apply rounded-xl border border-white/60 bg-white/60 px-3.5 py-2 text-sm shadow-sm backdrop-blur-md transition-all duration-150 placeholder:text-gray-400 hover:border-white hover:bg-white/80 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-500/15 dark:border-white/10 dark:bg-white/[0.05] dark:hover:bg-white/[0.08] dark:focus:border-brand-500 dark:focus:bg-white/[0.08];
+    @apply rounded-2xl border border-white/70 bg-white/80 px-4 py-2.5 text-sm shadow-inset backdrop-blur-xl transition-all duration-200 placeholder:text-slate-400 hover:border-brand-200 hover:bg-white focus:border-brand-400 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-500/15 dark:border-white/10 dark:bg-white/[0.05] dark:hover:bg-white/[0.08] dark:focus:border-brand-500 dark:focus:bg-white/[0.08];
   }
 
   .card {
-    @apply rounded-2xl border border-white/60 bg-white/70 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_-8px_rgb(30_41_59/0.12)] backdrop-blur-xl backdrop-saturate-150 transition-all duration-200 dark:border-white/[0.08] dark:bg-gray-900/60 dark:shadow-[0_8px_24px_-8px_rgb(0_0_0/0.5)];
+    @apply rounded-3xl border border-white/70 bg-white/75 shadow-soft backdrop-blur-2xl backdrop-saturate-150 transition-all duration-200 dark:border-white/[0.08] dark:bg-gray-900/60 dark:shadow-[0_8px_32px_-8px_rgb(0_0_0/0.5)];
   }
 
   .card-hover {
-    @apply hover:-translate-y-0.5 hover:bg-white/80 hover:shadow-[0_2px_4px_rgb(0_0_0/0.05),0_16px_36px_-10px_rgb(30_41_59/0.18)] dark:hover:bg-gray-900/70;
+    @apply hover:-translate-y-1 hover:bg-white/85 hover:shadow-lift dark:hover:bg-gray-900/70;
   }
 
   .badge {
-    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium;
+    @apply inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold;
   }
 }
 
@@ -68,7 +70,7 @@ body::before {
 @keyframes fade-up {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(12px);
   }
   to {
     opacity: 1;
@@ -84,7 +86,7 @@ body::before {
 @keyframes scale-in {
   from {
     opacity: 0;
-    transform: scale(0.96) translateY(8px);
+    transform: scale(0.95) translateY(10px);
   }
   to {
     opacity: 1;
@@ -93,59 +95,59 @@ body::before {
 }
 
 @keyframes pulse-dot {
-  0%, 100% { box-shadow: 0 0 0 0 rgb(59 111 224 / 0.5); }
-  50% { box-shadow: 0 0 0 4px rgb(59 111 224 / 0); }
+  0%, 100% { box-shadow: 0 0 0 0 rgb(59 130 246 / 0.5); }
+  50% { box-shadow: 0 0 0 5px rgb(59 130 246 / 0); }
 }
 
 @keyframes drift {
   0%, 100% { transform: translate(0, 0) scale(1); }
-  33% { transform: translate(40px, -30px) scale(1.08); }
-  66% { transform: translate(-30px, 20px) scale(0.95); }
+  33% { transform: translate(45px, -30px) scale(1.08); }
+  66% { transform: translate(-30px, 22px) scale(0.95); }
 }
 
 .animate-fade-up {
-  animation: fade-up 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: fade-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 .animate-fade-in {
   animation: fade-in 0.3s ease both;
 }
 .animate-scale-in {
-  animation: scale-in 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: scale-in 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 .animate-pulse-dot {
   animation: pulse-dot 2s ease-in-out infinite;
 }
 .animate-drift {
-  animation: drift 14s ease-in-out infinite;
+  animation: drift 15s ease-in-out infinite;
 }
 
-/* Entrée en cascade : appliquer sur les lignes d'une liste */
+/* Entrée en cascade */
 .stagger > * {
-  animation: fade-up 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: fade-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 .stagger > *:nth-child(1) { animation-delay: 0ms; }
-.stagger > *:nth-child(2) { animation-delay: 40ms; }
-.stagger > *:nth-child(3) { animation-delay: 80ms; }
-.stagger > *:nth-child(4) { animation-delay: 120ms; }
-.stagger > *:nth-child(5) { animation-delay: 160ms; }
-.stagger > *:nth-child(6) { animation-delay: 200ms; }
-.stagger > *:nth-child(7) { animation-delay: 240ms; }
-.stagger > *:nth-child(n + 8) { animation-delay: 280ms; }
+.stagger > *:nth-child(2) { animation-delay: 45ms; }
+.stagger > *:nth-child(3) { animation-delay: 90ms; }
+.stagger > *:nth-child(4) { animation-delay: 135ms; }
+.stagger > *:nth-child(5) { animation-delay: 180ms; }
+.stagger > *:nth-child(6) { animation-delay: 225ms; }
+.stagger > *:nth-child(7) { animation-delay: 270ms; }
+.stagger > *:nth-child(n + 8) { animation-delay: 315ms; }
 
-/* Transition entre les vues : fondu + glissement léger */
+/* Transition entre les vues */
 .fade-enter-active,
 .fade-leave-active {
   transition:
-    opacity 0.2s ease,
-    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    opacity 0.22s ease,
+    transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .fade-enter-from {
   opacity: 0;
-  transform: translateY(8px);
+  transform: translateY(10px);
 }
 .fade-leave-to {
   opacity: 0;
-  transform: translateY(-4px);
+  transform: translateY(-6px);
 }
 
 /* Respecte prefers-reduced-motion */
@@ -165,7 +167,7 @@ body::before {
   height: 8px;
 }
 ::-webkit-scrollbar-thumb {
-  @apply rounded-full bg-gray-300 transition-colors hover:bg-gray-400 dark:bg-gray-700 dark:hover:bg-gray-600;
+  @apply rounded-full bg-slate-300 transition-colors hover:bg-slate-400 dark:bg-gray-700 dark:hover:bg-gray-600;
 }
 ::-webkit-scrollbar-track {
   background: transparent;

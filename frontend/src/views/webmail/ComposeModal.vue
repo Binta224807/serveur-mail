@@ -85,7 +85,7 @@ async function send() {
             v-model="to"
             required
             placeholder="bob@example.test"
-            class="flex-1 rounded-lg border border-gray-300 bg-transparent px-3 py-1.5 text-sm dark:border-gray-700"
+            class="input flex-1 py-1.5"
           />
         </div>
         <div class="flex items-center gap-2">
@@ -93,7 +93,7 @@ async function send() {
           <input
             id="cc"
             v-model="cc"
-            class="flex-1 rounded-lg border border-gray-300 bg-transparent px-3 py-1.5 text-sm dark:border-gray-700"
+            class="input flex-1 py-1.5"
           />
         </div>
         <div class="flex items-center gap-2">
@@ -101,13 +101,13 @@ async function send() {
           <input
             id="subject"
             v-model="subject"
-            class="flex-1 rounded-lg border border-gray-300 bg-transparent px-3 py-1.5 text-sm dark:border-gray-700"
+            class="input flex-1 py-1.5"
           />
         </div>
         <textarea
           v-model="text"
           rows="12"
-          class="w-full rounded-lg border border-gray-300 bg-transparent px-3 py-2 text-sm dark:border-gray-700"
+          class="input w-full"
           placeholder="Votre message…"
         />
 
@@ -125,9 +125,9 @@ async function send() {
       </div>
 
       <div class="flex justify-end gap-2 border-t border-gray-200 px-5 py-3 dark:border-gray-800">
-        <button class="rounded-lg px-4 py-2 text-sm text-gray-600" @click="emit('close')">Annuler</button>
+        <button class="btn-ghost px-4 py-2 text-sm" @click="emit('close')">Annuler</button>
         <button
-          class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+          class="btn-primary px-5 py-2 text-sm disabled:opacity-50"
           :disabled="sending || !to.trim()"
           @click="send"
         >

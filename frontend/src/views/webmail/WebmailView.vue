@@ -52,7 +52,7 @@ function openCompose() {
 <template>
   <div class="space-y-4">
     <div class="flex items-center justify-between">
-      <h1 class="text-2xl font-semibold">Webmail</h1>
+      <h1 class="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">Webmail</h1>
       <button
         v-if="mail.connected"
         class="text-sm text-gray-500 hover:text-gray-700"
@@ -66,13 +66,13 @@ function openCompose() {
 
     <div
       v-else
-      class="card animate-scale-in flex overflow-hidden"
+      class="card animate-scale-in flex flex-col overflow-hidden lg:flex-row"
       style="height: calc(100vh - 10rem)"
     >
-      <aside class="w-52 shrink-0 overflow-y-auto border-r border-gray-200/60 bg-white/30 p-3 dark:border-gray-800 dark:bg-white/[0.02]">
+      <aside class="w-full shrink-0 overflow-x-auto border-b border-gray-200/60 bg-white/30 p-2 lg:w-56 lg:overflow-y-auto lg:border-b-0 lg:border-r lg:p-3 dark:border-gray-800 dark:bg-white/[0.02]">
         <FolderList />
       </aside>
-      <section class="w-[38%] shrink-0 border-r border-gray-200 dark:border-gray-800">
+      <section class="h-1/2 w-full shrink-0 border-b border-gray-200 lg:h-auto lg:w-[38%] lg:border-b-0 lg:border-r dark:border-gray-800">
         <MessageList @compose="openCompose" />
       </section>
       <section class="min-w-0 flex-1">

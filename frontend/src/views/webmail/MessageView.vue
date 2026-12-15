@@ -36,26 +36,26 @@ function sanitize(html: string): string {
   <div v-if="email" class="flex h-full flex-col">
     <div class="flex items-center gap-2 border-b border-gray-200 px-4 py-2 dark:border-gray-800">
       <button
-        class="flex items-center gap-1 rounded-lg px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
+        class="flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-white/70 hover:text-brand-600 hover:shadow-soft dark:text-gray-300 dark:hover:bg-gray-800"
         @click="emit('reply', email)"
       >
         <Reply class="h-4 w-4" /> Répondre
       </button>
       <button
-        class="flex items-center gap-1 rounded-lg px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
+        class="flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-white/70 hover:text-brand-600 hover:shadow-soft dark:text-gray-300 dark:hover:bg-gray-800"
         @click="emit('forward', email)"
       >
         <Forward class="h-4 w-4" /> Transférer
       </button>
       <button
         v-if="mail.archive"
-        class="flex items-center gap-1 rounded-lg px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
+        class="flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-white/70 hover:text-brand-600 hover:shadow-soft dark:text-gray-300 dark:hover:bg-gray-800"
         @click="mail.moveTo([email.id], mail.archive.id)"
       >
         <Archive class="h-4 w-4" /> Archiver
       </button>
       <button
-        class="flex items-center gap-1 rounded-lg px-3 py-1.5 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-gray-800"
+        class="flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium text-red-500 transition hover:bg-red-50 dark:hover:bg-gray-800"
         @click="mail.removeEmails([email.id])"
       >
         <Trash2 class="h-4 w-4" /> Supprimer

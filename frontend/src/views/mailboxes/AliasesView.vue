@@ -60,7 +60,7 @@ function confirmDelete(a: { id: number; address: string }) {
   <div class="space-y-6">
     <div class="flex flex-wrap items-center justify-between gap-4">
       <div>
-        <h1 class="text-2xl font-semibold tracking-tight">Alias</h1>
+        <h1 class="text-3xl font-bold tracking-tight">Alias</h1>
         <p class="mt-1 text-sm text-gray-500">Adresses redirigées vers des boîtes existantes</p>
       </div>
       <form class="flex gap-2" @submit.prevent="addAlias.mutate()">
@@ -78,9 +78,9 @@ function confirmDelete(a: { id: number; address: string }) {
     </p>
 
     <p v-if="isLoading" class="text-sm text-gray-500">Chargement…</p>
-    <div v-else class="card overflow-hidden">
+    <div v-else class="card overflow-x-auto">
       <table class="w-full text-left text-sm">
-        <thead class="border-b border-gray-200 bg-gray-50/60 text-xs font-medium uppercase tracking-wide text-gray-500 dark:border-gray-800 dark:bg-gray-800/40 dark:text-gray-400">
+        <thead class="border-b border-gray-200 bg-white/40 text-xs font-semibold uppercase tracking-wider text-slate-400 dark:border-gray-800 dark:bg-gray-800/40 dark:text-gray-400">
           <tr>
             <th class="px-5 py-3">Alias</th>
             <th class="px-5 py-3">Destination</th>
@@ -89,7 +89,7 @@ function confirmDelete(a: { id: number; address: string }) {
           </tr>
         </thead>
         <tbody class="stagger">
-          <tr v-for="a in aliases ?? []" :key="a.id" class="border-b border-gray-100 transition hover:bg-gray-50/60 dark:border-gray-800 dark:hover:bg-gray-800/40">
+          <tr v-for="a in aliases ?? []" :key="a.id" class="border-b border-gray-100 transition hover:bg-brand-50/50 dark:border-gray-800 dark:hover:bg-gray-800/40">
             <td class="px-5 py-3.5 font-medium">{{ a.address }}</td>
             <td class="px-5 py-3.5 text-gray-600 dark:text-gray-300">{{ a.mailbox_address }}</td>
             <td class="px-5 py-3.5">

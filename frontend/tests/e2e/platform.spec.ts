@@ -46,7 +46,7 @@ test.describe("Webmail", () => {
     await page.getByPlaceholder(/@example.test/).fill(account.email);
     await page.getByPlaceholder("Mot de passe").fill(account.password);
     await page.getByRole("button", { name: "Ouvrir la boîte" }).click();
-    await expect(page.getByText("Inbox").first()).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText("Boîte de réception").first()).toBeVisible({ timeout: 15000 });
   }
 
   test("envoi d'un message d'Alice à Bob", async ({ page }) => {
@@ -65,7 +65,7 @@ test.describe("Webmail", () => {
     await page.getByPlaceholder(/@example.test/).fill(BOB.email);
     await page.getByPlaceholder("Mot de passe").fill(BOB.password);
     await page.getByRole("button", { name: "Ouvrir la boîte" }).click();
-    await expect(page.getByText("Inbox").first()).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText("Boîte de réception").first()).toBeVisible({ timeout: 15000 });
 
     await expect(page.getByText(subject).first()).toBeVisible({ timeout: 15000 });
   });

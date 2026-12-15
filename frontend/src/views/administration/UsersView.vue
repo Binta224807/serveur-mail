@@ -72,7 +72,7 @@ const roles = [
   <div class="space-y-6">
     <div class="flex flex-wrap items-center justify-between gap-4">
       <div>
-        <h1 class="text-2xl font-semibold tracking-tight">Utilisateurs</h1>
+        <h1 class="text-3xl font-bold tracking-tight">Utilisateurs</h1>
         <p class="mt-1 text-sm text-gray-500">Comptes de la plateforme et leurs rôles</p>
       </div>
       <form class="flex gap-2" @submit.prevent="addUser.mutate()">
@@ -91,9 +91,9 @@ const roles = [
     </p>
 
     <p v-if="isLoading" class="text-sm text-gray-500">Chargement…</p>
-    <div v-else class="card overflow-hidden">
+    <div v-else class="card overflow-x-auto">
       <table class="w-full text-left text-sm">
-        <thead class="border-b border-gray-200 bg-gray-50/60 text-xs font-medium uppercase tracking-wide text-gray-500 dark:border-gray-800 dark:bg-gray-800/40 dark:text-gray-400">
+        <thead class="border-b border-gray-200 bg-white/40 text-xs font-semibold uppercase tracking-wider text-slate-400 dark:border-gray-800 dark:bg-gray-800/40 dark:text-gray-400">
           <tr>
             <th class="px-5 py-3">E-mail</th>
             <th class="px-5 py-3">Identifiant</th>
@@ -103,7 +103,7 @@ const roles = [
           </tr>
         </thead>
         <tbody class="stagger">
-          <tr v-for="u in users ?? []" :key="u.id" class="border-b border-gray-100 transition hover:bg-gray-50/60 dark:border-gray-800 dark:hover:bg-gray-800/40">
+          <tr v-for="u in users ?? []" :key="u.id" class="border-b border-gray-100 transition hover:bg-brand-50/50 dark:border-gray-800 dark:hover:bg-gray-800/40">
             <td class="px-5 py-3.5 font-medium">{{ u.email }}</td>
             <td class="px-5 py-3.5 text-gray-600 dark:text-gray-300">{{ u.username }}</td>
             <td class="px-5 py-3.5">

@@ -51,13 +51,13 @@ function dateOf(iso: string) {
   <div class="flex h-full flex-col">
     <div class="flex items-center gap-2 border-b border-gray-200 px-4 py-3 dark:border-gray-800">
       <button
-        class="rounded-lg bg-brand-600 px-3 py-1.5 text-sm font-medium text-white"
+        class="rounded-xl bg-gradient-to-b from-brand-400 to-brand-600 px-4 py-2 text-sm font-semibold text-white shadow-glow transition hover:brightness-110 active:scale-[0.97]"
         @click="emit('compose')"
       >
         Nouveau
       </button>
       <button
-        class="rounded-lg px-2 py-1.5 text-sm text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800"
+        class="rounded-xl p-2 text-slate-400 transition hover:bg-white/70 hover:text-slate-600 hover:shadow-soft dark:hover:bg-gray-800"
         title="Actualiser"
         @click="mail.refresh()"
       >
@@ -69,7 +69,7 @@ function dateOf(iso: string) {
           v-model="query"
           type="search"
           placeholder="Rechercher…"
-          class="w-44 rounded-lg border border-gray-300 bg-transparent py-1.5 pl-8 pr-7 text-sm dark:border-gray-700"
+          class="input w-36 py-1.5 pl-8 pr-7 !text-xs sm:w-44"
         />
         <button
           v-if="query"

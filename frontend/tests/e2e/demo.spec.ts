@@ -22,7 +22,7 @@ async function openMailbox(
   await page.getByPlaceholder(/@example.test/).fill(account.email);
   await page.getByPlaceholder("Mot de passe").fill(account.password);
   await page.getByRole("button", { name: "Ouvrir la boîte" }).click();
-  await expect(page.getByText("Inbox").first()).toBeVisible({ timeout: 15000 });
+  await expect(page.getByText("Boîte de réception").first()).toBeVisible({ timeout: 15000 });
 }
 
 test("Démo 01 — connexion administrateur", async ({ browser }) => {
@@ -108,7 +108,7 @@ test("Démo 06 — webmail : envoi, lecture, réponse, suppression", async ({ pa
   await page.getByPlaceholder(/@example.test/).fill(BOB.email);
   await page.getByPlaceholder("Mot de passe").fill(BOB.password);
   await page.getByRole("button", { name: "Ouvrir la boîte" }).click();
-  await expect(page.getByText("Inbox").first()).toBeVisible({ timeout: 15000 });
+  await expect(page.getByText("Boîte de réception").first()).toBeVisible({ timeout: 15000 });
   await page.getByText(subject).first().click({ timeout: 15000 });
 
   await page.getByRole("button", { name: "Répondre" }).click();
@@ -132,6 +132,18 @@ test("Démo 06 — webmail : envoi, lecture, réponse, suppression", async ({ pa
 test("Démo 07 — sélection multiple et actions groupées", async ({ page }) => {
   await openMailbox(page, BOB);
   const checkboxes = page.locator('input[type="checkbox"]');
+  // Garantir au moins 2 messages : Bob s'écrit à lui-même si besoin
+  for (let i = 0; i < 3 && (await checkboxes.count()) < 3; i++) {
+    await page.getByRole("button", { name: "Nouveau" }).click();
+    await page.fill("#to", BOB.email);
+    await page.fill("#subject", `Démo sélection ${Date.now()}`);
+    await page.getByPlaceholder("Votre message…").fill("Message de démonstration.");
+    await page.getByRole("button", { name: "Envoyer" }).click();
+    await expect(page.getByPlaceholder("Votre message…")).not.toBeVisible();
+    await page.waitForTimeout(3000);
+    await page.getByTitle("Actualiser").click();
+    await page.waitForTimeout(1500);
+  }
   // Sélectionner les 2 premiers messages
   await checkboxes.nth(1).check();
   await checkboxes.nth(2).check();

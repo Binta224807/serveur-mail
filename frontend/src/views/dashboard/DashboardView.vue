@@ -12,78 +12,78 @@ const { data, isLoading, isError } = useQuery({
 
 <template>
   <div class="space-y-8">
-    <div>
-      <h1 class="text-2xl font-semibold tracking-tight">Tableau de bord</h1>
-      <p class="mt-1 text-sm text-gray-500">Vue d'ensemble de la plateforme de messagerie</p>
+    <div class="animate-fade-up">
+      <h1 class="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">Tableau de bord</h1>
+      <p class="mt-1.5 text-sm font-medium text-slate-500">Vue d'ensemble de la plateforme de messagerie</p>
     </div>
 
-    <div v-if="isLoading" class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <div v-for="i in 4" :key="i" class="card h-28 animate-pulse" />
+    <div v-if="isLoading" class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+      <div v-for="i in 4" :key="i" class="card h-32 animate-pulse" />
     </div>
-    <p v-else-if="isError" class="animate-fade-up rounded-xl bg-red-50 px-4 py-3 text-sm text-red-600 ring-1 ring-red-200 dark:bg-red-500/10 dark:text-red-400 dark:ring-red-500/20">
+    <p v-else-if="isError" class="animate-fade-up rounded-2xl bg-red-50 px-5 py-4 text-sm font-medium text-red-600 ring-1 ring-red-100 dark:bg-red-500/10 dark:text-red-400 dark:ring-red-500/20">
       Impossible de charger les statistiques.
     </p>
 
-    <div v-else class="stagger grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <div class="card card-hover p-5">
+    <div v-else class="stagger grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+      <div class="card card-hover p-6">
         <div class="flex items-center justify-between">
-          <p class="text-sm font-medium text-gray-500">Domaines</p>
-          <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-600/10 dark:text-brand-500">
+          <p class="text-sm font-semibold text-slate-500">Domaines</p>
+          <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-400 to-brand-600 text-white shadow-glow">
             <Globe class="h-5 w-5" />
           </div>
         </div>
-        <p class="mt-2 text-3xl font-semibold tracking-tight">{{ data.domains.total }}</p>
-        <p class="mt-1 text-xs text-gray-400">{{ data.domains.active }} actifs · {{ data.domains.suspended }} suspendus</p>
+        <p class="mt-3 text-4xl font-bold tracking-tight text-slate-900 dark:text-white">{{ data.domains.total }}</p>
+        <p class="mt-1.5 text-xs font-medium text-slate-400">{{ data.domains.active }} actifs · {{ data.domains.suspended }} suspendus</p>
       </div>
 
-      <div class="card card-hover p-5">
+      <div class="card card-hover p-6">
         <div class="flex items-center justify-between">
-          <p class="text-sm font-medium text-gray-500">Boîtes mail</p>
-          <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-violet-50 text-violet-600 dark:bg-violet-600/10 dark:text-violet-400">
+          <p class="text-sm font-semibold text-slate-500">Boîtes mail</p>
+          <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-400 to-violet-600 text-white shadow-[0_4px_16px_rgb(139_92_246/0.35)]">
             <Mail class="h-5 w-5" />
           </div>
         </div>
-        <p class="mt-2 text-3xl font-semibold tracking-tight">{{ data.mailboxes.total }}</p>
-        <p class="mt-1 text-xs text-gray-400">
+        <p class="mt-3 text-4xl font-bold tracking-tight text-slate-900 dark:text-white">{{ data.mailboxes.total }}</p>
+        <p class="mt-1.5 text-xs font-medium text-slate-400">
           {{ data.mailboxes.synced }} synchronisées · {{ data.mailboxes.suspended }} suspendues
         </p>
       </div>
 
-      <div class="card card-hover p-5">
+      <div class="card card-hover p-6">
         <div class="flex items-center justify-between">
-          <p class="text-sm font-medium text-gray-500">Utilisateurs</p>
-          <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-50 text-amber-600 dark:bg-amber-600/10 dark:text-amber-400">
+          <p class="text-sm font-semibold text-slate-500">Utilisateurs</p>
+          <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-[0_4px_16px_rgb(251_146_60/0.35)]">
             <Users class="h-5 w-5" />
           </div>
         </div>
-        <p class="mt-2 text-3xl font-semibold tracking-tight">{{ data.users?.total ?? "—" }}</p>
-        <p class="mt-1 text-xs text-gray-400">Comptes de la plateforme</p>
+        <p class="mt-3 text-4xl font-bold tracking-tight text-slate-900 dark:text-white">{{ data.users?.total ?? "—" }}</p>
+        <p class="mt-1.5 text-xs font-medium text-slate-400">Comptes de la plateforme</p>
       </div>
 
-      <div class="card card-hover p-5">
+      <div class="card card-hover p-6">
         <div class="flex items-center justify-between">
-          <p class="text-sm font-medium text-gray-500">Moteur Stalwart</p>
+          <p class="text-sm font-semibold text-slate-500">Moteur Stalwart</p>
           <div
-            class="flex h-9 w-9 items-center justify-center rounded-lg"
+            class="flex h-11 w-11 items-center justify-center rounded-2xl text-white"
             :class="data.stalwart.ok
-              ? 'bg-green-50 text-green-600 dark:bg-green-600/10 dark:text-green-400'
-              : 'bg-red-50 text-red-600 dark:bg-red-600/10 dark:text-red-400'"
+              ? 'bg-gradient-to-br from-emerald-400 to-green-600 shadow-[0_4px_16px_rgb(16_185_129/0.35)]'
+              : 'bg-gradient-to-br from-red-400 to-rose-600 shadow-[0_4px_16px_rgb(244_63_94/0.35)]'"
           >
             <Activity class="h-5 w-5" />
           </div>
         </div>
         <p
-          class="mt-2 flex items-center gap-2 text-lg font-semibold"
-          :class="data.stalwart.ok ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'"
+          class="mt-3 flex items-center gap-2.5 text-xl font-bold"
+          :class="data.stalwart.ok ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'"
         >
           <span
             v-if="data.stalwart.ok"
-            class="animate-pulse-dot inline-block h-2 w-2 rounded-full bg-green-500"
+            class="animate-pulse-dot inline-block h-2.5 w-2.5 rounded-full bg-emerald-500"
           />
           <XCircle v-else class="h-5 w-5" />
           {{ data.stalwart.ok ? "En ligne" : "Hors ligne" }}
         </p>
-        <p class="mt-1 text-xs text-gray-400">
+        <p class="mt-1.5 text-xs font-medium text-slate-400">
           {{ data.stalwart.ok ? `${data.stalwart.capabilities?.length ?? 0} capacités JMAP` : "Vérifier le service" }}
         </p>
       </div>
