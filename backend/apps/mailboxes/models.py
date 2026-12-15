@@ -24,6 +24,8 @@ class Mailbox(models.Model):
     initial_password = models.CharField(max_length=128, blank=True, default="")
     stalwart_account_id = models.CharField(max_length=64, blank=True, default="")
     stalwart_synced = models.BooleanField(default=False)
+    # Dernier échec de synchro Stalwart, visible dans l'admin
+    sync_error = models.TextField(blank=True, default="")
     owner = models.ForeignKey(
         "users.PlatformUser",
         null=True,

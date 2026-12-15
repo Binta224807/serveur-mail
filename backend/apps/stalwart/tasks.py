@@ -57,15 +57,22 @@ def sync_mailbox(self, mailbox_pk: int) -> None:
             client.set_account_quota(account_id, mailbox.quota_bytes)
     except StalwartError as exc:
         logger.warning("sync_mailbox(%s) échoué : %s", mailbox.address, exc)
+        mailbox.sync_error = str(exc)
+        mailbox.save(update_fields=["sync_error", "updated_at"])
         raise self.retry(exc=exc) from exc
     else:
         mailbox.stalwart_account_id = account_id
         mailbox.stalwart_synced = True
+        mailbox.sync_error = ""
+        if mailbox.status == Mailbox.Status.PENDING:
+            mailbox.status = Mailbox.Status.ACTIVE
         mailbox.save(
             update_fields=[
                 "stalwart_account_id",
                 "stalwart_synced",
+                "sync_error",
                 "initial_password",
+                "status",
                 "updated_at",
             ]
         )

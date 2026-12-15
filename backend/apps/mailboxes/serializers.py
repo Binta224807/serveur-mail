@@ -4,7 +4,8 @@ from rest_framework import serializers
 
 from .models import Mailbox
 
-LOCAL_PART_RE = re.compile(r"^[a-z0-9][a-z0-9._%+-]*$")
+# Pas de point en fin ni de « .. » consécutifs — Stalwart les refuse.
+LOCAL_PART_RE = re.compile(r"^[a-z0-9][a-z0-9_%+-]*(?:\.[a-z0-9_%+-]+)*$")
 
 
 class MailboxSerializer(serializers.ModelSerializer):
@@ -24,12 +25,20 @@ class MailboxSerializer(serializers.ModelSerializer):
             "status",
             "quota_bytes",
             "stalwart_synced",
+            "sync_error",
             "owner",
             "password",
             "created_at",
             "updated_at",
         ]
-        read_only_fields = ["id", "address", "stalwart_synced", "created_at", "updated_at"]
+        read_only_fields = [
+            "id",
+            "address",
+            "stalwart_synced",
+            "sync_error",
+            "created_at",
+            "updated_at",
+        ]
 
     def validate_local_part(self, value: str) -> str:
         value = value.strip().lower()

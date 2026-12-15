@@ -120,7 +120,12 @@ function confirmDelete(address: string, id: number) {
             :key="m.id"
             class="border-b border-gray-100 transition hover:bg-gray-50/60 dark:border-gray-800 dark:hover:bg-gray-800/40"
           >
-            <td class="px-5 py-3.5 font-medium">{{ m.address }}</td>
+            <td class="px-5 py-3.5">
+              <p class="font-medium">{{ m.address }}</p>
+              <p v-if="m.sync_error" class="mt-0.5 max-w-xs truncate text-xs text-red-500" :title="m.sync_error">
+                ⚠ {{ m.sync_error }}
+              </p>
+            </td>
             <td class="px-5 py-3.5">
               <span
                 class="badge"
