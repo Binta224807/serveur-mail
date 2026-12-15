@@ -5,6 +5,7 @@ import { useRouter } from "vue-router";
 
 import { useTheme } from "@/composables/useTheme";
 import { useAuthStore } from "@/stores/auth";
+import { roleLabel } from "@/utils/labels";
 
 const auth = useAuthStore();
 const router = useRouter();
@@ -46,7 +47,7 @@ function logout() {
           <Mail class="h-[18px] w-[18px] text-white" />
         </div>
         <div>
-          <span class="block text-base font-semibold tracking-tight text-white">Mail Platform</span>
+          <span class="block text-base font-semibold tracking-tight text-white">Plateforme Mail</span>
           <span class="block text-[11px] font-medium uppercase tracking-widest text-gray-500">Administration</span>
         </div>
       </div>
@@ -77,7 +78,7 @@ function logout() {
             </div>
             <div class="min-w-0">
               <p class="truncate text-xs font-medium text-gray-200">{{ auth.user?.email }}</p>
-              <p class="text-[11px] text-gray-500">{{ auth.user?.role }}</p>
+              <p class="text-[11px] text-gray-500">{{ roleLabel(auth.user?.role) }}</p>
             </div>
           </div>
           <button

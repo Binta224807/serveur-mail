@@ -49,7 +49,7 @@ async function submit() {
         >
           <Mail class="h-7 w-7 text-white" />
         </div>
-        <h1 class="text-2xl font-semibold tracking-tight text-white">Mail Platform</h1>
+        <h1 class="text-2xl font-semibold tracking-tight text-white">Plateforme Mail</h1>
         <p class="text-sm text-gray-400">Plateforme d'hébergement de messagerie</p>
       </div>
 

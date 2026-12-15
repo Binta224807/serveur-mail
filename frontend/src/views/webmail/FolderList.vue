@@ -2,6 +2,7 @@
 import { Archive, File, Folder, Inbox, Pencil, Send, Trash2, TriangleAlert } from "@lucide/vue";
 
 import { useMailStore } from "@/stores/mail";
+import { folderLabel } from "@/utils/labels";
 
 const mail = useMailStore();
 
@@ -27,7 +28,7 @@ const roleIcon: Record<string, typeof Inbox> = {
     >
       <span class="flex items-center gap-2">
         <component :is="roleIcon[mb.role ?? ''] ?? Folder" class="h-4 w-4" />
-        {{ mb.name }}
+        {{ folderLabel(mb.name) }}
       </span>
       <span v-if="mb.unreadEmails" class="rounded-full bg-brand-600 px-2 py-0.5 text-xs font-medium text-white">
         {{ mb.unreadEmails }}

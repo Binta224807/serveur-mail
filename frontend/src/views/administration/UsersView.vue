@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/vue-query";
 import { ref } from "vue";
 
 import api from "@/services/api";
+import { roleLabel } from "@/utils/labels";
 
 const email = ref("");
 const username = ref("");
@@ -32,18 +33,11 @@ const addUser = useMutation({
 });
 
 const roles = [
-  { value: "super_admin", label: "Super admin" },
-  { value: "admin", label: "Admin" },
+  { value: "super_admin", label: "Super administrateur" },
+  { value: "admin", label: "Administrateur" },
   { value: "domain_manager", label: "Gestionnaire de domaine" },
   { value: "user", label: "Utilisateur" },
 ];
-
-const roleLabels: Record<string, string> = {
-  super_admin: "Super admin",
-  admin: "Admin",
-  domain_manager: "Gestionnaire",
-  user: "Utilisateur",
-};
 </script>
 
 <template>
@@ -88,7 +82,7 @@ const roleLabels: Record<string, string> = {
                     ? 'bg-brand-50 text-brand-700 dark:bg-brand-600/10 dark:text-brand-400'
                     : 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400'"
               >
-                {{ roleLabels[u.role] ?? u.role }}
+                {{ roleLabel(u.role) }}
               </span>
             </td>
             <td class="px-5 py-3.5">
