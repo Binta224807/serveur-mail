@@ -18,7 +18,7 @@ const { data, isLoading, isError } = useQuery({
     </div>
 
     <div v-if="isLoading" class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <div v-for="i in 4" :key="i" class="card h-28 animate-pulse bg-gray-100 dark:bg-gray-800/60" />
+      <div v-for="i in 4" :key="i" class="card h-28 animate-pulse" />
     </div>
     <p v-else-if="isError" class="animate-fade-up rounded-xl bg-red-50 px-4 py-3 text-sm text-red-600 ring-1 ring-red-200 dark:bg-red-500/10 dark:text-red-400 dark:ring-red-500/20">
       Impossible de charger les statistiques.

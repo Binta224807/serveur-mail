@@ -37,7 +37,7 @@ function logout() {
 <template>
   <div class="flex min-h-screen">
     <aside
-      class="flex w-64 flex-col bg-gradient-to-b from-gray-950 via-gray-900 to-brand-950/80 text-gray-400 dark:from-gray-950 dark:via-gray-950 dark:to-brand-950/40 dark:ring-1 dark:ring-gray-800"
+      class="flex w-64 flex-col border-r border-white/5 bg-gradient-to-b from-gray-950/90 via-gray-900/85 to-brand-950/70 text-gray-400 backdrop-blur-2xl"
     >
       <div class="flex items-center gap-3 px-6 py-6">
         <div

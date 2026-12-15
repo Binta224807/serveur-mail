@@ -69,7 +69,7 @@ function openCompose() {
       class="card animate-scale-in flex overflow-hidden"
       style="height: calc(100vh - 10rem)"
     >
-      <aside class="w-52 shrink-0 overflow-y-auto border-r border-gray-200 bg-gray-50/50 p-3 dark:border-gray-800 dark:bg-gray-950/40">
+      <aside class="w-52 shrink-0 overflow-y-auto border-r border-gray-200/60 bg-white/30 p-3 dark:border-gray-800 dark:bg-white/[0.02]">
         <FolderList />
       </aside>
       <section class="w-[38%] shrink-0 border-r border-gray-200 dark:border-gray-800">

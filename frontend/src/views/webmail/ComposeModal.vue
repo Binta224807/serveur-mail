@@ -67,7 +67,7 @@ async function send() {
     class="animate-fade-in fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
     @click.self="emit('close')"
   >
-    <div class="animate-scale-in w-full max-w-2xl rounded-2xl border border-gray-200 bg-white shadow-2xl dark:border-gray-800 dark:bg-gray-900">
+    <div class="animate-scale-in w-full max-w-2xl rounded-2xl border border-white/50 bg-white/85 shadow-2xl backdrop-blur-2xl dark:border-white/10 dark:bg-gray-900/85">
       <div class="flex items-center justify-between border-b border-gray-200 px-5 py-3 dark:border-gray-800">
         <h3 class="font-semibold">Nouveau message</h3>
         <button class="text-gray-400 transition hover:text-gray-600" @click="emit('close')"><X class="h-5 w-5" /></button>
