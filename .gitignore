@@ -45,3 +45,6 @@ celerybeat-schedule*
 frontend/test-results/
 frontend/playwright-report/
 frontend/nul
+
+# Playwright auth state (JWT)
+frontend/tests/e2e/.auth/
