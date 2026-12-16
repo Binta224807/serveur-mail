@@ -76,15 +76,10 @@ export class JmapClient {
     const { data } = await this.http.get<JmapSession>("/.well-known/jmap");
     // Stalwart annonce ses URLs internes (https://localhost:8443…) :
     // on les ramène en chemins relatifs pour passer par le proxy /jmap.
-    const rel = (u?: string) => {
-      if (!u) return u;
-      try {
-        const p = new URL(u, window.location.origin);
-        return p.origin === window.location.origin ? u : p.pathname + p.search;
-      } catch {
-        return u;
-      }
-    };
+    // NB : on ne passe PAS par new URL() qui encoderait les accolades
+    // des placeholders {accountId}/{blobId}/{name}/{type}.
+    const rel = (u?: string) =>
+      u?.replace(/^[a-z][a-z0-9+.-]*:\/\/[^/]+/i, "") || u;
     this.session = {
       ...data,
       apiUrl: rel(data.apiUrl) ?? "/jmap/",
