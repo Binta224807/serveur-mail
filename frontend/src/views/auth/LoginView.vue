@@ -4,8 +4,10 @@ import { ref } from "vue";
 import { useRouter } from "vue-router";
 
 import { useAuthStore } from "@/stores/auth";
+import { useMailStore } from "@/stores/mail";
 
 const auth = useAuthStore();
+const mail = useMailStore();
 const router = useRouter();
 const email = ref("");
 const password = ref("");
@@ -16,13 +18,24 @@ async function submit() {
   loading.value = true;
   error.value = "";
   try {
+    // 1) Compte plateforme (admin / gestionnaire) → espace d'administration
     await auth.login(email.value, password.value);
     router.push({ name: "dashboard" });
+    return;
   } catch {
-    error.value = "Identifiants invalides.";
-  } finally {
-    loading.value = false;
+    /* pas un compte plateforme — on tente une boîte mail */
   }
+  try {
+    // 2) Compte de boîte mail (alice@example.test…) → webmail directement
+    await mail.login(email.value, password.value);
+    router.push({ name: "webmail" });
+    return;
+  } catch {
+    /* ni l'un ni l'autre */
+  }
+  mail.error = "";
+  error.value = "Identifiants invalides.";
+  loading.value = false;
 }
 </script>
 
@@ -105,10 +118,7 @@ async function submit() {
         </button>
 
         <p class="pt-1 text-center text-sm text-slate-500">
-          Vous utilisez une boîte mail ?
-          <RouterLink :to="{ name: 'webmail' }" class="font-semibold text-brand-600 hover:text-brand-700">
-            Accédez au webmail →
-          </RouterLink>
+          Comptes plateforme et boîtes mail acceptés — chacun arrive sur son espace.
         </p>
       </form>
 
