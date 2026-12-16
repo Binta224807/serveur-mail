@@ -5,7 +5,7 @@ import { ref } from "vue";
 import { useMailStore } from "@/stores/mail";
 
 const mail = useMailStore();
-const address = ref(mail.address || "@example.test");
+const address = ref(mail.address);
 const password = ref("");
 const loading = ref(false);
 

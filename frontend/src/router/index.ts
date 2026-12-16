@@ -12,6 +12,12 @@ const router = createRouter({
       meta: { public: true },
     },
     {
+      path: "/webmail",
+      name: "webmail",
+      component: () => import("@/views/webmail/WebmailView.vue"),
+      meta: { public: true },
+    },
+    {
       path: "/",
       component: () => import("@/layouts/AppLayout.vue"),
       children: [
@@ -44,11 +50,6 @@ const router = createRouter({
           name: "users",
           component: () => import("@/views/administration/UsersView.vue"),
           meta: { admin: true },
-        },
-        {
-          path: "webmail",
-          name: "webmail",
-          component: () => import("@/views/webmail/WebmailView.vue"),
         },
         {
           path: "settings",

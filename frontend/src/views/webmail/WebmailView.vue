@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
+import { useRouter } from "vue-router";
 
+import { useAuthStore } from "@/stores/auth";
 import { useMailStore } from "@/stores/mail";
 
 import ComposeModal from "./ComposeModal.vue";
@@ -10,6 +12,8 @@ import MessageList from "./MessageList.vue";
 import MessageView from "./MessageView.vue";
 
 const mail = useMailStore();
+const auth = useAuthStore();
+const router = useRouter();
 const composing = ref(false);
 const replyContext = ref<{ subject?: string; to?: string; quote?: string } | null>(null);
 
@@ -50,16 +54,25 @@ function openCompose() {
 </script>
 
 <template>
-  <div class="space-y-4">
+  <div class="mx-auto max-w-7xl space-y-4 p-4 sm:p-8">
     <div class="flex items-center justify-between">
       <h1 class="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">Webmail</h1>
-      <button
-        v-if="mail.connected"
-        class="text-sm text-gray-500 hover:text-gray-700"
-        @click="mail.disconnect()"
-      >
-        {{ mail.address }} — changer de boîte
-      </button>
+      <div class="flex items-center gap-3">
+        <button
+          v-if="auth.isAuthenticated"
+          class="text-sm font-medium text-brand-600 hover:text-brand-700 dark:text-brand-400"
+          @click="router.push({ name: 'dashboard' })"
+        >
+          ← Administration
+        </button>
+        <button
+          v-if="mail.connected"
+          class="text-sm text-gray-500 hover:text-gray-700"
+          @click="mail.disconnect()"
+        >
+          {{ mail.address }} — changer de boîte
+        </button>
+      </div>
     </div>
 
     <MailLogin v-if="!mail.connected" />

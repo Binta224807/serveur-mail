@@ -103,6 +103,13 @@ async function submit() {
         >
           {{ loading ? "Connexion…" : "Se connecter" }}
         </button>
+
+        <p class="pt-1 text-center text-sm text-slate-500">
+          Vous utilisez une boîte mail ?
+          <RouterLink :to="{ name: 'webmail' }" class="font-semibold text-brand-600 hover:text-brand-700">
+            Accédez au webmail →
+          </RouterLink>
+        </p>
       </form>
 
       <p class="mt-8 text-center text-xs font-medium text-slate-400">
