@@ -235,10 +235,10 @@ export class JmapClient {
   // --- Envoi -----------------------------------------------------------------
 
   async uploadBlob(file: File | Blob): Promise<{ blobId: string; type: string; size: number }> {
-    const url = (this.session?.uploadUrl ?? "/upload/{accountId}/").replace(
-      "{accountId}",
-      this.accountId,
-    );
+    // decodeURIComponent au cas où les accolades seraient percent-encodées
+    const url = decodeURIComponent(
+      this.session?.uploadUrl ?? "/upload/{accountId}/",
+    ).replace("{accountId}", this.accountId);
     const { data } = await this.http.post(url, file, {
       headers: { "Content-Type": file.type || "application/octet-stream" },
     });
@@ -246,7 +246,9 @@ export class JmapClient {
   }
 
   downloadUrl(blobId: string, name: string, type = "application/octet-stream") {
-    const tpl = this.session?.downloadUrl ?? "/download/{accountId}/{blobId}/{name}";
+    const tpl = decodeURIComponent(
+      this.session?.downloadUrl ?? "/download/{accountId}/{blobId}/{name}",
+    );
     return tpl
       .replace("{accountId}", this.accountId)
       .replace("{blobId}", blobId)
