@@ -64,17 +64,17 @@ async function send() {
 
 <template>
   <div
-    class="animate-fade-in fixed inset-0 z-50 overflow-y-auto bg-black/50 p-4 backdrop-blur-sm"
+    class="animate-fade-in fixed inset-0 z-50 overflow-y-auto bg-black/50 p-0 backdrop-blur-sm sm:p-4"
     @click.self="emit('close')"
   >
-    <div class="flex min-h-full items-center justify-center">
-    <div class="animate-scale-in flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-white/50 bg-white/85 shadow-2xl backdrop-blur-2xl dark:border-white/10 dark:bg-gray-900/85">
-      <div class="flex shrink-0 items-center justify-between border-b border-gray-200 px-5 py-3 dark:border-gray-800">
+    <div class="flex min-h-full items-stretch justify-center sm:items-center">
+    <div class="animate-scale-in flex h-full w-full flex-col overflow-hidden bg-white/95 dark:bg-gray-900/95 sm:h-[92vh] sm:max-w-2xl sm:rounded-2xl sm:border sm:border-white/50 sm:shadow-2xl sm:backdrop-blur-2xl dark:sm:border-white/10">
+      <div class="flex shrink-0 items-center justify-between border-b border-gray-200 px-4 py-3 dark:border-gray-800 sm:px-5">
         <h3 class="font-semibold">Nouveau message</h3>
         <button class="text-gray-400 transition hover:text-gray-600" @click="emit('close')"><X class="h-5 w-5" /></button>
       </div>
 
-      <div class="flex flex-1 flex-col gap-3 overflow-y-auto p-5">
+      <div class="flex flex-1 flex-col gap-3 overflow-y-auto p-4 sm:p-5">
         <div class="flex items-center gap-2">
           <span class="w-14 text-sm text-gray-500">De</span>
           <span class="text-sm">{{ mail.address }}</span>
@@ -108,6 +108,7 @@ async function send() {
         <textarea
           v-model="text"
           class="input w-full flex-1 resize-none"
+          style="min-height: 12rem"
           placeholder="Votre message…"
         />
 
@@ -124,7 +125,7 @@ async function send() {
         <p v-if="error" class="text-sm text-red-600">{{ error }}</p>
       </div>
 
-      <div class="flex shrink-0 justify-end gap-2 border-t border-gray-200 px-5 py-3 dark:border-gray-800">
+      <div class="flex shrink-0 justify-end gap-2 border-t border-gray-200 px-4 py-3 dark:border-gray-800 sm:px-5">
         <button class="btn-ghost px-4 py-2 text-sm" @click="emit('close')">Annuler</button>
         <button
           class="btn-primary px-5 py-2 text-sm disabled:opacity-50"
