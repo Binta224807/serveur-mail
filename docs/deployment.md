@@ -21,9 +21,10 @@
    - **Retirer `STALWART_RECOVERY_ADMIN`** de l'environnement du conteneur
      (credential à accès total — réservé au local/recovery) et créer un vrai
      compte admin + clé API Stalwart.
-4. `docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d`
-   (override prod à créer : Nginx TLS, pas de bind-mounts de code, pas de
-   ports internes exposés).
+4. `docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build`
+   L'image nginx (`infrastructure/docker/nginx-prod.Dockerfile`) build le
+   frontend Vue en multi-stage et embarque `prod.conf` : un seul rebuild
+   met à jour interface + proxy.
 5. Bootstrap Stalwart avec `requestTlsCertificate: true` (Let's Encrypt ACME)
    et `defaultHostname = mail.<domaine>`.
 6. DNS : MX, SPF (`v=spf1 mx ~all` puis `-all`), DKIM (clé générée par
@@ -43,6 +44,19 @@
 | 4190 | ManageSieve (si utilisé) |
 
 Les ports internes (8000, 5173, 8080, 8443, 5432, 6379) restent fermés.
+
+## Mise à jour après un `git pull`
+
+```bash
+git pull
+docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+```
+
+Le flag `--build` est **obligatoire** : le frontend est compilé dans
+l'image nginx au build (les fichiers `dist/` ne sont pas sur l'hôte).
+Sans lui, vous servez l'ancienne interface. Si le navigateur garde
+l'ancienne version : Ctrl+F5 (les assets sont hashés, seul index.html
+peut être mis en cache).
 
 ## Migration locale → VPS
 

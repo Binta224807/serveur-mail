@@ -48,10 +48,21 @@ services:
       # Pas de listener 8080 exposé en prod.
 
   nginx:
+    # Image construite : inclut le build Vite du frontend (multi-stage)
+    # et la conf prod.conf. Après un git pull :
+    #   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build nginx
+    build:
+      context: .
+      dockerfile: infrastructure/docker/nginx-prod.Dockerfile
     restart: always
-    ports:
+    ports: !override
       - "80:80"
       - "443:443"
-    volumes:
-      - ./infrastructure/nginx/prod.conf:/etc/nginx/conf.d/default.conf:ro
+    volumes: !override
       - ./infrastructure/nginx/certs:/etc/nginx/certs:ro
+    # Le frontend statique est dans l'image : pas de dépendance au service dev.
+    depends_on: !override
+      backend:
+        condition: service_started
+      stalwart:
+        condition: service_started
