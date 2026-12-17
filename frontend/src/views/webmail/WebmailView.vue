@@ -56,7 +56,7 @@ function openCompose() {
 <template>
   <div class="mx-auto max-w-7xl space-y-4 p-4 sm:p-8">
     <div class="flex items-center justify-between">
-      <h1 class="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">Webmail</h1>
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-3xl">Webmail</h1>
       <div class="flex items-center gap-3">
         <button
           v-if="auth.isAuthenticated"
@@ -79,16 +79,23 @@ function openCompose() {
 
     <div
       v-else
-      class="card animate-scale-in flex flex-col overflow-hidden lg:flex-row"
-      style="height: calc(100vh - 10rem)"
+      class="card animate-scale-in flex h-[calc(100dvh-6.5rem)] flex-col overflow-hidden lg:h-[calc(100vh-10rem)] lg:flex-row"
     >
       <aside class="w-full shrink-0 overflow-x-auto border-b border-gray-200/60 bg-white/30 p-2 lg:w-56 lg:overflow-y-auto lg:border-b-0 lg:border-r lg:p-3 dark:border-gray-800 dark:bg-white/[0.02]">
         <FolderList />
       </aside>
-      <section class="h-1/2 w-full shrink-0 border-b border-gray-200 lg:h-auto lg:w-[38%] lg:border-b-0 lg:border-r dark:border-gray-800">
+      <!-- Mobile : la liste prend tout l'écran ; elle se cache quand un message est ouvert -->
+      <section
+        class="w-full min-h-0 flex-1 flex-col border-gray-200 dark:border-gray-800 lg:w-[38%] lg:flex-none lg:border-r"
+        :class="mail.selectedEmail ? 'hidden lg:flex' : 'flex border-b'"
+      >
         <MessageList @compose="openCompose" />
       </section>
-      <section class="min-w-0 flex-1">
+      <!-- Mobile : le message ouvert prend tout l'écran ; desktop : toujours visible -->
+      <section
+        class="min-w-0 min-h-0 flex-1"
+        :class="mail.selectedEmail ? 'flex flex-col' : 'hidden lg:flex lg:flex-col'"
+      >
         <MessageView @reply="openReply" @forward="openForward" />
       </section>
     </div>

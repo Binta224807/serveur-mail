@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Archive, Forward, Reply, Trash2 } from "@lucide/vue";
+import { Archive, ArrowLeft, Forward, Reply, Trash2 } from "@lucide/vue";
 import { computed } from "vue";
 
 import { useMailStore } from "@/stores/mail";
@@ -34,9 +34,15 @@ function sanitize(html: string): string {
 
 <template>
   <div v-if="email" class="flex h-full flex-col">
-    <div class="flex items-center gap-2 border-b border-gray-200 px-4 py-2 dark:border-gray-800">
+    <div class="flex items-center gap-1 overflow-x-auto border-b border-gray-200 px-2 py-2 dark:border-gray-800 sm:gap-2 sm:px-4">
       <button
-        class="flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-white/70 hover:text-brand-600 hover:shadow-soft dark:text-gray-300 dark:hover:bg-gray-800"
+        class="flex shrink-0 items-center gap-1 rounded-xl px-2 py-2 text-sm font-medium text-brand-600 transition hover:bg-brand-50 lg:hidden dark:hover:bg-gray-800"
+        @click="mail.selectedEmail = null"
+      >
+        <ArrowLeft class="h-4 w-4" /> Retour
+      </button>
+      <button
+        class="flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-white/70 hover:text-brand-600 hover:shadow-soft dark:text-gray-300 dark:hover:bg-gray-800"
         @click="emit('reply', email)"
       >
         <Reply class="h-4 w-4" /> Répondre
