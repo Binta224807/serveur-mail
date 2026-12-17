@@ -55,9 +55,22 @@ function openCompose() {
 
 <template>
   <div class="mx-auto max-w-7xl space-y-4 p-4 sm:p-8">
-    <div class="flex items-center justify-between">
-      <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-3xl">Webmail</h1>
-      <div class="flex items-center gap-3">
+    <div class="flex items-center justify-between gap-3">
+      <div class="flex min-w-0 items-center gap-3">
+        <div
+          v-if="mail.connected"
+          class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-400 to-brand-600 text-lg font-bold text-white shadow-glow ring-2 ring-white/60"
+        >
+          {{ mail.address[0]?.toUpperCase() }}
+        </div>
+        <div class="min-w-0">
+          <h1 class="truncate text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-3xl">Webmail</h1>
+          <p v-if="mail.connected" class="truncate text-xs font-medium text-slate-500 dark:text-gray-400">
+            {{ mail.address }}
+          </p>
+        </div>
+      </div>
+      <div class="flex shrink-0 items-center gap-3">
         <button
           v-if="auth.isAuthenticated"
           class="text-sm font-medium text-brand-600 hover:text-brand-700 dark:text-brand-400"
@@ -87,14 +100,19 @@ function openCompose() {
       <!-- Mobile : la liste prend tout l'écran ; elle se cache quand un message est ouvert -->
       <section
         class="w-full min-h-0 flex-1 flex-col border-gray-200 dark:border-gray-800 lg:w-[38%] lg:flex-none lg:border-r"
-        :class="mail.selectedEmail ? 'hidden lg:flex' : 'flex border-b'"
+        :class="[
+          mail.selectedEmail ? 'hidden lg:flex' : 'flex border-b',
+          mail.selectedEmail ? '' : 'max-lg:animate-slide-left',
+        ]"
       >
         <MessageList @compose="openCompose" />
       </section>
       <!-- Mobile : le message ouvert prend tout l'écran ; desktop : toujours visible -->
       <section
         class="min-w-0 min-h-0 flex-1"
-        :class="mail.selectedEmail ? 'flex flex-col' : 'hidden lg:flex lg:flex-col'"
+        :class="[
+          mail.selectedEmail ? 'flex flex-col max-lg:animate-slide-right' : 'hidden lg:flex lg:flex-col',
+        ]"
       >
         <MessageView @reply="openReply" @forward="openForward" />
       </section>

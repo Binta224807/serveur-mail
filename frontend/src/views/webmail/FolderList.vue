@@ -23,7 +23,9 @@ const roleIcon: Record<string, typeof Inbox> = {
       v-for="mb in mail.mailboxes"
       :key="mb.id"
       class="flex shrink-0 items-center justify-between gap-2 whitespace-nowrap rounded-xl px-3 py-2 text-sm transition-all duration-150 hover:bg-white/70 hover:shadow-soft lg:w-full lg:hover:translate-x-0.5 dark:hover:bg-gray-800"
-      :class="mb.id === mail.currentMailboxId ? 'bg-white/80 font-medium text-brand-700 backdrop-blur-sm shadow-sm ring-1 ring-gray-200 dark:bg-gray-800 dark:text-brand-400 dark:ring-gray-700' : 'text-gray-600 dark:text-gray-300'"
+      :class="mb.id === mail.currentMailboxId
+        ? 'bg-gradient-to-r from-brand-500 to-brand-600 font-semibold text-white shadow-glow lg:bg-none lg:bg-white/80 lg:font-medium lg:text-brand-700 lg:shadow-sm lg:ring-1 lg:ring-gray-200 dark:lg:bg-gray-800 dark:lg:text-brand-400 dark:lg:ring-gray-700'
+        : 'bg-white/60 text-gray-600 dark:bg-white/5 dark:text-gray-300'"
       @click="mail.selectMailbox(mb.id)"
     >
       <span class="flex items-center gap-2">

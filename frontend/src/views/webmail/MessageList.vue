@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import {
   Archive,
+  Inbox,
   MailOpen,
   Mail,
   Paperclip,
+  PenSquare,
   Search,
   Star,
   Trash2,
@@ -51,10 +53,10 @@ function dateOf(iso: string) {
   <div class="flex h-full flex-col">
     <div class="flex items-center gap-2 border-b border-gray-200 px-4 py-3 dark:border-gray-800">
       <button
-        class="rounded-xl bg-gradient-to-b from-brand-400 to-brand-600 px-4 py-2 text-sm font-semibold text-white shadow-glow transition hover:brightness-110 active:scale-[0.97]"
+        class="flex items-center gap-1.5 rounded-xl bg-gradient-to-b from-brand-400 to-brand-600 px-4 py-2 text-sm font-semibold text-white shadow-glow transition hover:brightness-110 active:scale-[0.97]"
         @click="emit('compose')"
       >
-        Nouveau
+        <PenSquare class="h-4 w-4" /> Nouveau
       </button>
       <button
         class="rounded-xl p-2 text-slate-400 transition hover:bg-white/70 hover:text-slate-600 hover:shadow-soft dark:hover:bg-gray-800"
@@ -145,9 +147,14 @@ function dateOf(iso: string) {
         />
         <span class="text-xs text-gray-400">{{ mail.total }} message(s)</span>
       </div>
-      <p v-if="items.length === 0" class="p-6 text-sm text-gray-400">
-        {{ mail.searchQuery ? "Aucun résultat." : "Aucun message." }}
-      </p>
+      <div v-if="items.length === 0" class="flex flex-col items-center gap-3 p-12 text-center">
+        <div class="flex h-16 w-16 items-center justify-center rounded-3xl bg-gradient-to-br from-brand-100 to-brand-50 text-brand-400 dark:from-brand-500/20 dark:to-brand-500/5">
+          <Inbox class="h-8 w-8" />
+        </div>
+        <p class="text-sm font-medium text-gray-500 dark:text-gray-400">
+          {{ mail.searchQuery ? "Aucun résultat pour cette recherche." : "Tout est calme ici — aucun message." }}
+        </p>
+      </div>
       <div
         v-for="e in items"
         :key="e.id"
