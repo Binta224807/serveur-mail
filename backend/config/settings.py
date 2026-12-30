@@ -150,13 +150,28 @@ SPECTACULAR_SETTINGS = {
 CELERY_BROKER_URL = env("CELERY_BROKER_URL", "redis://redis:6379/1")
 CELERY_RESULT_BACKEND = env("CELERY_RESULT_BACKEND", "redis://redis:6379/2")
 CELERY_TASK_TIME_LIMIT = 120
+# Fiabilité au redémarrage : acquittement après exécution + rejet si le
+# worker meurt — la tâche est réinjectée dans la file au lieu d'être
+# perdue. Sûr car toutes les tâches de synchro sont idempotentes et
+# protégées par verrou anti-doublon.
+CELERY_TASK_ACKS_LATE = True
+CELERY_TASK_REJECT_ON_WORKER_LOST = True
+CELERY_WORKER_PREFETCH_MULTIPLIER = 1
 CELERY_BEAT_SCHEDULE = {
     # Auto-guérison : remet en file les boîtes jamais synchronisées
     # (tâche Celery perdue ou retries épuisés pendant une panne Stalwart).
     "requeue-unsynced-mailboxes": {
         "task": "apps.stalwart.tasks.requeue_unsynced_mailboxes",
-        "schedule": 300.0,
+        "schedule": 60.0,
     },
+}
+
+# --- Cache (verrous anti-doublon de synchro, sessions…) ------------------------
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.redis.RedisCache",
+        "LOCATION": env("CACHE_URL", "redis://redis:6379/3"),
+    }
 }
 
 # --- Stalwart -----------------------------------------------------------------

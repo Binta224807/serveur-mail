@@ -1,3 +1,4 @@
+from django.db import transaction
 from rest_framework import viewsets
 from rest_framework.exceptions import PermissionDenied
 
@@ -34,7 +35,9 @@ class AliasViewSet(viewsets.ModelViewSet):
             )
 
     def _resync(self, alias: Alias) -> None:
-        sync_aliases.delay(alias.mailbox_id)
+        transaction.on_commit(
+            lambda: sync_aliases.delay(alias.mailbox_id)
+        )
 
     def perform_create(self, serializer):
         self._check_scope(serializer)
@@ -52,4 +55,4 @@ class AliasViewSet(viewsets.ModelViewSet):
         mailbox_id = instance.mailbox_id
         log_action(self.request, "alias.delete", instance)
         instance.delete()
-        sync_aliases.delay(mailbox_id)
+        transaction.on_commit(lambda: sync_aliases.delay(mailbox_id))

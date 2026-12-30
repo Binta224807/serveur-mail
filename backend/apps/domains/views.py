@@ -1,3 +1,4 @@
+from django.db import transaction
 from rest_framework import viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied
@@ -34,7 +35,7 @@ class DomainViewSet(viewsets.ModelViewSet):
         log_action(self.request, "domain.create", domain)
         from apps.stalwart.tasks import sync_domain
 
-        sync_domain.delay(domain.id)
+        transaction.on_commit(lambda: sync_domain.delay(domain.id))
 
     def perform_update(self, serializer):
         self._require_admin()

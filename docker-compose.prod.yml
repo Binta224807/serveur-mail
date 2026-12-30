@@ -15,6 +15,7 @@ services:
     volumes: []        # pas de mount du code : l'image suffit
     ports: []          # uniquement via Nginx
     restart: always
+    user: "10001:10001"   # non-root : pas besoin d'écriture dans /app
 
   frontend:
     # En prod, le frontend est buildé en statique et servi par Nginx —
@@ -24,10 +25,15 @@ services:
   celery-worker:
     volumes: []
     restart: always
+    user: "10001:10001"
 
   celery-beat:
+    # Beat écrit son fichier de schedule : on le place dans /tmp car /app
+    # appartient à root dans l'image et le conteneur tourne en non-root.
+    command: celery -A config beat -l info --schedule=/tmp/celerybeat-schedule
     volumes: []
     restart: always
+    user: "10001:10001"
 
   postgres:
     restart: always

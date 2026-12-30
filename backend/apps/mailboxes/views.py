@@ -1,3 +1,4 @@
+from django.db import transaction
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied
@@ -43,7 +44,9 @@ class MailboxViewSet(viewsets.ModelViewSet):
         self._check_domain_scope(serializer)
         mailbox = serializer.save()
         log_action(self.request, "mailbox.create", mailbox)
-        sync_mailbox.delay(mailbox.id)
+        # Ne déclencher la synchro qu'après commit : évite une tâche Celery
+        # qui tournerait sur une ligne pas encore visible (ou annulée).
+        transaction.on_commit(lambda: sync_mailbox.delay(mailbox.id))
 
     def perform_update(self, serializer):
         # Un domain_manager ne peut pas déplacer une boîte vers un domaine
@@ -57,7 +60,9 @@ class MailboxViewSet(viewsets.ModelViewSet):
         log_action(self.request, "mailbox.delete", instance)
         instance.delete()
         if account_id:
-            delete_stalwart_account.delay(account_id)
+            transaction.on_commit(
+                lambda: delete_stalwart_account.delay(account_id)
+            )
 
     @action(detail=True, methods=["post"])
     def suspend(self, request, pk=None):
@@ -82,7 +87,7 @@ class MailboxViewSet(viewsets.ModelViewSet):
         """Relance la synchronisation Stalwart d'une boîte (idempotent)."""
         mailbox = self.get_object()
         log_action(request, "mailbox.resync", mailbox)
-        sync_mailbox.delay(mailbox.id)
+        transaction.on_commit(lambda: sync_mailbox.delay(mailbox.id))
         return Response(
             {"detail": "Synchronisation relancée."}, status=status.HTTP_202_ACCEPTED
         )
@@ -99,7 +104,7 @@ class MailboxViewSet(viewsets.ModelViewSet):
             mailbox.initial_password = ser.validated_data["password"]
             mailbox.save(update_fields=["initial_password", "updated_at"])
             log_action(request, "mailbox.reset_password_pending", mailbox)
-            sync_mailbox.delay(mailbox.id)
+            transaction.on_commit(lambda: sync_mailbox.delay(mailbox.id))
             return Response(
                 {
                     "detail": "Compte pas encore synchronisé — synchronisation "
