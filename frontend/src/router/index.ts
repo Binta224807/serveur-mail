@@ -106,4 +106,16 @@ router.beforeEach((to) => {
   return true;
 });
 
+// Rechargement unique si un chunk lazy échoue (cache navigateur
+// obsolète après un déploiement) — évite une page blanche définitive.
+router.onError((error) => {
+  if (/loading chunk|dynamically imported module|Importing a module script/i.test(String(error))) {
+    const key = "chunk-reload";
+    if (!sessionStorage.getItem(key)) {
+      sessionStorage.setItem(key, "1");
+      window.location.reload();
+    }
+  }
+});
+
 export default router;
