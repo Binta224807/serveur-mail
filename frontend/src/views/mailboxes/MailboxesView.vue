@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { useMutation, useQuery, useQueryClient } from "@tanstack/vue-query";
-import { KeyRound, Pause, Play, RefreshCw, Trash2 } from "@lucide/vue";
+import { KeyRound, Pause, Play, RefreshCw, Trash2, X } from "@lucide/vue";
 import { ref } from "vue";
 
+import PasswordInput from "@/components/PasswordInput.vue";
 import api, { apiError } from "@/services/api";
+import { PASSWORD_MIN_LENGTH, generatePassword } from "@/utils/password";
 
 const localPart = ref("");
 const domainId = ref<number | null>(null);
@@ -34,7 +36,7 @@ const addMailbox = useMutation({
   },
   onSuccess: () => {
     localPart.value = "";
-    password.value = "";
+    password.value = generatePassword();
     queryClient.invalidateQueries({ queryKey: ["mailboxes"] });
   },
   onError: (e) => {
@@ -62,18 +64,39 @@ const resync = useMutation({
   },
 });
 
+// --- Réinitialisation de mot de passe (modale) -------------------------------
+const resetTarget = ref<{ id: number; address: string } | null>(null);
+const resetPasswordValue = ref("");
+const resetError = ref("");
+
 const resetPassword = useMutation({
-  mutationFn: (id: number) => {
-    const pwd = window.prompt("Nouveau mot de passe de la boîte :");
-    if (!pwd) return Promise.reject(new Error("cancelled"));
-    if (pwd.length < 12) return Promise.reject(new Error("Mot de passe : 12 caractères minimum."));
-    return api.post(`/mailboxes/${id}/reset_password/`, { password: pwd });
+  mutationFn: () =>
+    api.post(`/mailboxes/${resetTarget.value!.id}/reset_password/`, {
+      password: resetPasswordValue.value,
+    }),
+  onSuccess: () => {
+    resetTarget.value = null;
+    resetPasswordValue.value = "";
+    resetError.value = "";
   },
   onError: (e) => {
-    if (e instanceof Error && e.message === "cancelled") return;
-    error.value = apiError(e, e instanceof Error ? e.message : "Échec de la réinitialisation.");
+    resetError.value = apiError(e, "Échec de la réinitialisation.");
   },
 });
+
+function openReset(m: { id: number; address: string }) {
+  resetTarget.value = m;
+  resetPasswordValue.value = "";
+  resetError.value = "";
+}
+
+function submitReset() {
+  if (resetPasswordValue.value.length < PASSWORD_MIN_LENGTH) {
+    resetError.value = `Mot de passe : ${PASSWORD_MIN_LENGTH} caractères minimum.`;
+    return;
+  }
+  resetPassword.mutate();
+}
 
 function confirmDelete(address: string, id: number) {
   if (window.confirm(`Supprimer définitivement ${address} ?\nLe compte sera aussi supprimé de Stalwart.`)) {
@@ -95,13 +118,11 @@ function confirmDelete(address: string, id: number) {
           <option :value="null" disabled>@domaine</option>
           <option v-for="d in domains ?? []" :key="d.id" :value="d.id">@{{ d.name }}</option>
         </select>
-        <input
+        <PasswordInput
           v-model="password"
-          type="password"
-          placeholder="Mot de passe (12 caractères min.)"
-          minlength="12"
-          class="input w-52"
-          required
+          auto-generate
+          placeholder="Mot de passe — généré automatiquement"
+          class="w-64"
         />
         <button class="btn-primary" type="submit" :disabled="addMailbox.isPending.value">Créer</button>
       </form>
@@ -180,7 +201,7 @@ function confirmDelete(address: string, id: number) {
                 <button
                   class="rounded-lg p-2 text-gray-400 transition hover:bg-brand-50 hover:text-brand-600 dark:hover:bg-brand-600/10"
                   title="Réinitialiser le mot de passe"
-                  @click="resetPassword.mutate(m.id)"
+                  @click="openReset(m)"
                 >
                   <KeyRound class="h-4 w-4" />
                 </button>
@@ -199,6 +220,39 @@ function confirmDelete(address: string, id: number) {
       <p v-if="!(mailboxes ?? []).length" class="px-5 py-8 text-center text-sm text-gray-400">
         Aucune boîte mail — créez-en une ci-dessus.
       </p>
+    </div>
+
+    <!-- Modale : réinitialisation du mot de passe -->
+    <div
+      v-if="resetTarget"
+      class="animate-fade-in fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
+      @click.self="resetTarget = null"
+    >
+      <div class="animate-scale-in w-full max-w-md rounded-2xl border border-white/50 bg-white/95 p-6 shadow-2xl backdrop-blur-2xl dark:border-white/10 dark:bg-gray-900/95">
+        <div class="mb-4 flex items-start justify-between">
+          <div>
+            <h3 class="font-semibold">Réinitialiser le mot de passe</h3>
+            <p class="mt-1 text-sm text-gray-500">{{ resetTarget.address }}</p>
+          </div>
+          <button class="text-gray-400 transition hover:text-gray-600" @click="resetTarget = null">
+            <X class="h-5 w-5" />
+          </button>
+        </div>
+        <PasswordInput v-model="resetPasswordValue" class="mb-3" />
+        <p v-if="resetError" class="mb-3 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-600 dark:bg-red-500/10 dark:text-red-400">
+          {{ resetError }}
+        </p>
+        <div class="flex justify-end gap-2">
+          <button class="btn-ghost px-4 py-2 text-sm" @click="resetTarget = null">Annuler</button>
+          <button
+            class="btn-primary px-4 py-2 text-sm disabled:opacity-50"
+            :disabled="resetPassword.isPending.value"
+            @click="submitReset"
+          >
+            {{ resetPassword.isPending.value ? "Envoi…" : "Réinitialiser" }}
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 </template>

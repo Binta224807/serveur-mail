@@ -4,7 +4,9 @@ import { Pause, Play, Trash2 } from "@lucide/vue";
 import { ref } from "vue";
 
 import api, { apiError } from "@/services/api";
+import PasswordInput from "@/components/PasswordInput.vue";
 import { roleLabel } from "@/utils/labels";
+import { generatePassword } from "@/utils/password";
 
 const email = ref("");
 const username = ref("");
@@ -35,7 +37,7 @@ const addUser = useMutation({
   onSuccess: () => {
     email.value = "";
     username.value = "";
-    password.value = "";
+    password.value = generatePassword();
     queryClient.invalidateQueries({ queryKey: ["users"] });
   },
   onError: fail,
@@ -78,7 +80,7 @@ const roles = [
       <form class="flex gap-2" @submit.prevent="addUser.mutate()">
         <input v-model="username" required placeholder="Identifiant" class="input w-32" />
         <input v-model="email" required type="email" placeholder="email@…" class="input w-44" />
-        <input v-model="password" required type="password" minlength="12" placeholder="Mot de passe (12 min.)" class="input w-44" />
+        <PasswordInput v-model="password" auto-generate class="w-56" />
         <select v-model="role" class="input">
           <option v-for="r in roles" :key="r.value" :value="r.value">{{ r.label }}</option>
         </select>

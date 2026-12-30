@@ -45,6 +45,50 @@
 
 Les ports internes (8000, 5173, 8080, 8443, 5432, 6379) restent fermés.
 
+## Nginx système (si le reverse proxy n'est PAS le conteneur Docker)
+
+Si le VPS utilise le Nginx installé sur l'hôte (et non le conteneur `nginx`
+du compose), le fichier de configuration servi doit contenir — dans le bloc
+`server` qui écoute en 443 — les directives suivantes, sans quoi les pièces
+jointes échouent (413 / timeouts) :
+
+```nginx
+client_max_body_size 55m;        # au-dessus du maxSizeUpload Stalwart (50 Mo)
+
+location /jmap {
+    proxy_pass https://127.0.0.1:8443;  # port Stalwart publié par compose
+    proxy_ssl_verify off;
+    proxy_set_header Host $host;
+    proxy_read_timeout 600s;
+    proxy_send_timeout 600s;
+    client_body_timeout 300s;
+}
+
+location /upload {
+    proxy_pass https://127.0.0.1:8443;
+    proxy_ssl_verify off;
+    client_max_body_size 55m;
+}
+
+location /download {
+    proxy_pass https://127.0.0.1:8443;
+    proxy_ssl_verify off;
+}
+
+location = /.well-known/jmap {
+    proxy_pass https://127.0.0.1:8443;
+    proxy_ssl_verify off;
+    proxy_set_header Host $host;
+}
+```
+
+Après modification : `sudo nginx -t && sudo systemctl reload nginx`.
+
+> Le `413 Payload Too Large` observé venait très probablement de la valeur
+> par défaut `client_max_body_size 1m` du Nginx système. Le timeout venait
+> du `timeout: 30s` codé en dur côté frontend (désormais proportionné à la
+> taille du fichier, 2–10 min).
+
 ## Mise à jour après un `git pull`
 
 ```bash

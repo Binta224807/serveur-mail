@@ -2,6 +2,7 @@
 import { Check, KeyRound, Moon, Sun, User } from "@lucide/vue";
 import { ref } from "vue";
 
+import PasswordInput from "@/components/PasswordInput.vue";
 import { useTheme } from "@/composables/useTheme";
 import api, { apiError } from "@/services/api";
 import { useAuthStore } from "@/stores/auth";
@@ -106,23 +107,8 @@ async function changePassword() {
           placeholder="Mot de passe actuel"
           class="input w-full"
         />
-        <input
-          v-model="newPassword"
-          type="password"
-          required
-          minlength="12"
-          autocomplete="new-password"
-          placeholder="Nouveau mot de passe (12 caractères min.)"
-          class="input w-full"
-        />
-        <input
-          v-model="confirmPassword"
-          type="password"
-          required
-          autocomplete="new-password"
-          placeholder="Confirmer le nouveau mot de passe"
-          class="input w-full"
-        />
+        <PasswordInput v-model="newPassword" autocomplete="new-password" />
+        <PasswordInput v-model="confirmPassword" autocomplete="new-password" placeholder="Confirmer le nouveau mot de passe" :show-strength="false" />
         <p v-if="pwdError" class="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-600 dark:bg-red-500/10 dark:text-red-400">
           {{ pwdError }}
         </p>

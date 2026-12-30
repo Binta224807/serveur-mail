@@ -56,6 +56,41 @@ const JMAP_MAIL = "urn:ietf:params:jmap:mail";
 const JMAP_SUBMISSION = "urn:ietf:params:jmap:submission";
 const JMAP_CORE = "urn:ietf:params:jmap:core";
 
+/** Plafond de upload annoncé par Stalwart (session JMAP), en octets. */
+const DEFAULT_MAX_UPLOAD = 50 * 1024 * 1024;
+/** Débit minimal supposé pour dimensionner le timeout d'upload (~150 Ko/s). */
+const MIN_UPLOAD_KBPS = 150;
+const UPLOAD_TIMEOUT_MIN = 120_000;
+const UPLOAD_TIMEOUT_MAX = 600_000;
+
+/** Timeout d'upload proportionné à la taille : un gros fichier sur une
+ * connexion lente dispose de plusieurs minutes au lieu des 30 s par défaut. */
+export function uploadTimeoutFor(size: number): number {
+  const estimated = Math.ceil((size / 1024 / MIN_UPLOAD_KBPS) * 1000);
+  return Math.min(UPLOAD_TIMEOUT_MAX, Math.max(UPLOAD_TIMEOUT_MIN, estimated));
+}
+
+/** Message d'erreur compréhensible en français pour un échec d'upload. */
+export function uploadErrorMessage(e: unknown): string {
+  if (axios.isAxiosError(e)) {
+    const status = e.response?.status;
+    if (status === 413) {
+      return "Fichier refusé : taille supérieure à la limite autorisée par le serveur.";
+    }
+    if (status === 401 || status === 403) {
+      return "Authentification refusée par le serveur mail — reconnectez-vous.";
+    }
+    if (e.code === "ECONNABORTED" || /timeout/i.test(e.message)) {
+      return "Délai d'envoi dépassé — connexion trop lente ou fichier trop volumineux.";
+    }
+    if (!e.response) {
+      return "Problème réseau pendant l'envoi du fichier — vérifiez votre connexion.";
+    }
+    return `Échec de l'envoi du fichier (erreur ${status}).`;
+  }
+  return e instanceof Error ? e.message : "Échec de l'envoi du fichier.";
+}
+
 export class JmapClient {
   private http: AxiosInstance;
   session: JmapSession | null = null;
@@ -232,15 +267,34 @@ export class JmapClient {
     return this.call("Email/set", { accountId: this.accountId, destroy: ids });
   }
 
+  /** Taille max par fichier acceptée par Stalwart (session JMAP). */
+  get maxUploadBytes(): number {
+    const caps = this.session?.capabilities?.[JMAP_CORE] as
+      | { maxSizeUpload?: number }
+      | undefined;
+    return caps?.maxSizeUpload ?? DEFAULT_MAX_UPLOAD;
+  }
+
   // --- Envoi -----------------------------------------------------------------
 
-  async uploadBlob(file: File | Blob): Promise<{ blobId: string; type: string; size: number }> {
+  async uploadBlob(
+    file: File | Blob,
+    options: {
+      onProgress?: (percent: number) => void;
+      signal?: AbortSignal;
+    } = {},
+  ): Promise<{ blobId: string; type: string; size: number }> {
     // decodeURIComponent au cas où les accolades seraient percent-encodées
     const url = decodeURIComponent(
       this.session?.uploadUrl ?? "/upload/{accountId}/",
     ).replace("{accountId}", this.accountId);
     const { data } = await this.http.post(url, file, {
       headers: { "Content-Type": file.type || "application/octet-stream" },
+      timeout: uploadTimeoutFor(file.size),
+      signal: options.signal,
+      onUploadProgress: (e) => {
+        if (e.total) options.onProgress?.(Math.round((e.loaded / e.total) * 100));
+      },
     });
     return data;
   }

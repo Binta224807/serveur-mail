@@ -1,5 +1,6 @@
 import re
 
+from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
 
 from .models import Mailbox
@@ -48,6 +49,13 @@ class MailboxSerializer(serializers.ModelSerializer):
             )
         return value
 
+    def validate_password(self, value: str) -> str:
+        # Même politique que les comptes plateforme : 12+ caractères,
+        # pas de mot de passe courant, pas entièrement numérique.
+        if value:
+            validate_password(value)
+        return value
+
     def create(self, validated_data):
         validated_data["initial_password"] = validated_data.pop("password", "")
         # Quota par défaut du domaine si aucun quota explicite n'est donné.
@@ -64,3 +72,7 @@ class QuotaSerializer(serializers.Serializer):
 
 class PasswordResetSerializer(serializers.Serializer):
     password = serializers.CharField(min_length=12)
+
+    def validate_password(self, value: str) -> str:
+        validate_password(value)
+        return value

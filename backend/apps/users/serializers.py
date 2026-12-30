@@ -1,3 +1,4 @@
+from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
 
 from .models import DomainAssignment, PlatformUser
@@ -27,6 +28,10 @@ class PlatformUserCreateSerializer(serializers.ModelSerializer):
     class Meta:
         model = PlatformUser
         fields = ["username", "email", "password", "first_name", "last_name", "role"]
+
+    def validate_password(self, value: str) -> str:
+        validate_password(value)
+        return value
 
     def create(self, validated_data):
         password = validated_data.pop("password")
