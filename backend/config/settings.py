@@ -150,6 +150,14 @@ SPECTACULAR_SETTINGS = {
 CELERY_BROKER_URL = env("CELERY_BROKER_URL", "redis://redis:6379/1")
 CELERY_RESULT_BACKEND = env("CELERY_RESULT_BACKEND", "redis://redis:6379/2")
 CELERY_TASK_TIME_LIMIT = 120
+CELERY_BEAT_SCHEDULE = {
+    # Auto-guérison : remet en file les boîtes jamais synchronisées
+    # (tâche Celery perdue ou retries épuisés pendant une panne Stalwart).
+    "requeue-unsynced-mailboxes": {
+        "task": "apps.stalwart.tasks.requeue_unsynced_mailboxes",
+        "schedule": 300.0,
+    },
+}
 
 # --- Stalwart -----------------------------------------------------------------
 STALWART_API_URL = env("STALWART_API_URL", "https://stalwart:443").rstrip("/")

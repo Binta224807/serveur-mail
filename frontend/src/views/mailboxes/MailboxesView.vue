@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useMutation, useQuery, useQueryClient } from "@tanstack/vue-query";
-import { KeyRound, Pause, Play, Trash2 } from "@lucide/vue";
+import { KeyRound, Pause, Play, RefreshCw, Trash2 } from "@lucide/vue";
 import { ref } from "vue";
 
 import api, { apiError } from "@/services/api";
@@ -51,6 +51,14 @@ const action = useMutation({
   onSuccess: () => queryClient.invalidateQueries({ queryKey: ["mailboxes"] }),
   onError: (e) => {
     error.value = apiError(e);
+  },
+});
+
+const resync = useMutation({
+  mutationFn: (id: number) => api.post(`/mailboxes/${id}/resync/`),
+  onSuccess: () => queryClient.invalidateQueries({ queryKey: ["mailboxes"] }),
+  onError: (e) => {
+    error.value = apiError(e, "Resynchronisation impossible.");
   },
 });
 
@@ -144,6 +152,15 @@ function confirmDelete(address: string, id: number) {
             </td>
             <td class="px-5 py-3.5">
               <div class="flex items-center justify-end gap-1">
+                <button
+                  v-if="!m.stalwart_synced"
+                  class="rounded-lg p-2 text-gray-400 transition hover:bg-brand-50 hover:text-brand-600 dark:hover:bg-brand-600/10"
+                  title="Resynchroniser avec Stalwart"
+                  :disabled="resync.isPending.value"
+                  @click="resync.mutate(m.id)"
+                >
+                  <RefreshCw class="h-4 w-4" :class="resync.isPending.value ? 'animate-spin' : ''" />
+                </button>
                 <button
                   v-if="m.status === 'active'"
                   class="rounded-lg p-2 text-gray-400 transition hover:bg-amber-50 hover:text-amber-600 dark:hover:bg-amber-600/10"

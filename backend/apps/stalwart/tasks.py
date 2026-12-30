@@ -53,6 +53,11 @@ def sync_mailbox(self, mailbox_pk: int) -> None:
                 mailbox.initial_password,
                 quota_bytes=mailbox.quota_bytes or None,
             )
+        # Le compte existe (créé à l'instant ou déjà présent) : appliquer le
+        # mot de passe en attente (ex. reset_password sur une boîte non synchro)
+        # puis le vider pour ne pas rejouer la rotation à chaque resync.
+        if mailbox.initial_password:
+            client.set_account_password(account_id, mailbox.initial_password)
             mailbox.initial_password = ""
         if mailbox.quota_bytes:
             client.set_account_quota(account_id, mailbox.quota_bytes)
@@ -79,6 +84,30 @@ def sync_mailbox(self, mailbox_pk: int) -> None:
                 "updated_at",
             ]
         )
+
+
+@shared_task
+def requeue_unsynced_mailboxes() -> int:
+    """Filet de sécurité périodique : remet en file les boîtes jamais
+    synchronisées (tâche perdue, worker down, retries épuisés…)."""
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    from apps.mailboxes.models import Mailbox
+
+    stale_before = timezone.now() - timedelta(minutes=10)
+    ids = (
+        Mailbox.objects.filter(stalwart_synced=False)
+        .exclude(status=Mailbox.Status.SUSPENDED)
+        .filter(updated_at__lt=stale_before)
+        .values_list("id", flat=True)
+    )
+    for pk in ids:
+        sync_mailbox.delay(pk)
+    if ids:
+        logger.info("requeue_unsynced_mailboxes : %d boîte(s) remise(s) en file", len(ids))
+    return len(ids)
 
 
 @shared_task(bind=True, max_retries=5, retry_backoff=True)

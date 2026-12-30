@@ -78,14 +78,34 @@ class MailboxViewSet(viewsets.ModelViewSet):
         return Response(self.get_serializer(mailbox).data)
 
     @action(detail=True, methods=["post"])
+    def resync(self, request, pk=None):
+        """Relance la synchronisation Stalwart d'une boîte (idempotent)."""
+        mailbox = self.get_object()
+        log_action(request, "mailbox.resync", mailbox)
+        sync_mailbox.delay(mailbox.id)
+        return Response(
+            {"detail": "Synchronisation relancée."}, status=status.HTTP_202_ACCEPTED
+        )
+
+    @action(detail=True, methods=["post"])
     def reset_password(self, request, pk=None):
         mailbox = self.get_object()
         ser = PasswordResetSerializer(data=request.data)
         ser.is_valid(raise_exception=True)
         if not mailbox.stalwart_account_id:
+            # Boîte pas encore créée côté Stalwart : on mémorise le mot de
+            # passe comme « en attente » et on relance la synchro — il sera
+            # appliqué dès que le compte existera (voir sync_mailbox).
+            mailbox.initial_password = ser.validated_data["password"]
+            mailbox.save(update_fields=["initial_password", "updated_at"])
+            log_action(request, "mailbox.reset_password_pending", mailbox)
+            sync_mailbox.delay(mailbox.id)
             return Response(
-                {"detail": "Compte non encore synchronisé avec Stalwart."},
-                status=status.HTTP_409_CONFLICT,
+                {
+                    "detail": "Compte pas encore synchronisé — synchronisation "
+                    "relancée, mot de passe appliqué à la création."
+                },
+                status=status.HTTP_202_ACCEPTED,
             )
         try:
             StalwartClient().set_account_password(
