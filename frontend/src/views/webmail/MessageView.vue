@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Archive, ArrowLeft, Forward, Reply, Trash2 } from "@lucide/vue";
-import { computed } from "vue";
+import { computed, ref } from "vue";
 
 import { useMailStore } from "@/stores/mail";
 
@@ -15,6 +15,24 @@ const body = computed(() =>
 
 function formatList(list?: { name?: string; email: string }[]) {
   return (list ?? []).map((a) => a.name || a.email).join(", ");
+}
+
+const downloading = ref<string | null>(null);
+
+async function downloadAttachment(att: {
+  blobId: string;
+  name: string;
+  type: string;
+}) {
+  if (!mail.client || downloading.value) return;
+  downloading.value = att.blobId;
+  try {
+    await mail.client.downloadBlob(att.blobId, att.name, att.type);
+  } catch {
+    window.alert("Échec du téléchargement de la pièce jointe.");
+  } finally {
+    downloading.value = null;
+  }
 }
 
 function sanitize(html: string): string {
@@ -86,16 +104,17 @@ function sanitize(html: string): string {
 
       <div v-if="email.attachments?.length" class="mt-6 border-t border-gray-200 pt-4 dark:border-gray-800">
         <p class="mb-2 text-sm font-medium">Pièces jointes</p>
-        <a
+        <button
           v-for="att in email.attachments"
           :key="att.blobId"
-          :href="mail.client?.downloadUrl(att.blobId, att.name, att.type)"
-          class="mr-3 inline-flex items-center gap-2 rounded-lg border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800"
-          download
+          type="button"
+          class="mr-3 inline-flex items-center gap-2 rounded-lg border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:hover:bg-gray-800"
+          :disabled="downloading === att.blobId"
+          @click="downloadAttachment(att)"
         >
           {{ att.name }}
           <span class="text-xs text-gray-400">{{ Math.ceil(att.size / 1024) }} Ko</span>
-        </a>
+        </button>
       </div>
     </div>
   </div>

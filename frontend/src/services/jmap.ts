@@ -256,6 +256,31 @@ export class JmapClient {
       .replace("{type}", encodeURIComponent(type));
   }
 
+  /**
+   * Télécharge une pièce jointe. Stalwart exige une authentification sur
+   * /jmap/download/ : un simple <a href> renverrait 401. On passe donc par
+   * axios (en-têtes Basic déjà configurés) puis on déclenche le téléchargement
+   * via une URL objet.
+   */
+  async downloadBlob(
+    blobId: string,
+    name: string,
+    type = "application/octet-stream",
+  ): Promise<void> {
+    const { data } = await this.http.get<Blob>(
+      this.downloadUrl(blobId, name, type),
+      { responseType: "blob" },
+    );
+    const url = URL.createObjectURL(data);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
   /** Première identité d'envoi du compte (requis par EmailSubmission). */
   async getIdentityId(): Promise<string> {
     const res = await this.call<{ list: { id: string }[] }>("Identity/get", {
