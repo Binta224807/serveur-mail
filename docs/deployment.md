@@ -89,6 +89,15 @@ Après modification : `sudo nginx -t && sudo systemctl reload nginx`.
 > du `timeout: 30s` codé en dur côté frontend (désormais proportionné à la
 > taille du fichier, 2–10 min).
 
+## Auto-inscription (optionnelle)
+
+Page `/register` + lien « Créer un compte » sur `/login`. **Désactivée par
+défaut** : l'administrateur ouvre l'inscription domaine par domaine via
+`/admin/domains` → bouton utilisateur (icône `UserPlus`, badge
+« inscription ouverte »). Le endpoint est throttlé (`register: 10/hour`)
+et ne crée jamais de compte plateforme — uniquement une boîte mail
+(sync Stalwart via Celery).
+
 ## Mise à jour après un `git pull`
 
 ```bash

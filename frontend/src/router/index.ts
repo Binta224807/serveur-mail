@@ -6,9 +6,21 @@ const router = createRouter({
   history: createWebHistory(),
   routes: [
     {
+      path: "/",
+      name: "home",
+      component: () => import("@/views/HomeView.vue"),
+      meta: { public: true },
+    },
+    {
       path: "/login",
       name: "login",
       component: () => import("@/views/auth/LoginView.vue"),
+      meta: { public: true },
+    },
+    {
+      path: "/register",
+      name: "register",
+      component: () => import("@/views/auth/RegisterView.vue"),
       meta: { public: true },
     },
     {
@@ -18,11 +30,13 @@ const router = createRouter({
       meta: { public: true },
     },
     {
-      path: "/",
+      // Espace d'administration : préfixe /admin, accès réservé au staff.
+      path: "/admin",
       component: () => import("@/layouts/AppLayout.vue"),
       children: [
+        { path: "", redirect: { name: "dashboard" } },
         {
-          path: "",
+          path: "dashboard",
           name: "dashboard",
           component: () => import("@/views/dashboard/DashboardView.vue"),
           meta: { staff: true },
@@ -58,6 +72,13 @@ const router = createRouter({
         },
       ],
     },
+    // Anciennes URL admin → nouvelles (compatibilité)
+    { path: "/dashboard", redirect: "/admin/dashboard" },
+    { path: "/domains", redirect: "/admin/domains" },
+    { path: "/mailboxes", redirect: "/admin/mailboxes" },
+    { path: "/aliases", redirect: "/admin/aliases" },
+    { path: "/users", redirect: "/admin/users" },
+    { path: "/settings", redirect: "/admin/settings" },
     { path: "/:pathMatch(.*)*", redirect: "/" },
   ],
 });

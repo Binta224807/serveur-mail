@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useMutation, useQuery, useQueryClient } from "@tanstack/vue-query";
-import { BadgeCheck, ChevronDown, ChevronUp, CircleCheck, CircleAlert, Pause, Play, Trash2 } from "@lucide/vue";
+import { BadgeCheck, ChevronDown, ChevronUp, CircleCheck, CircleAlert, Pause, Play, Trash2, UserPlus } from "@lucide/vue";
 import { ref } from "vue";
 
 import api, { apiError } from "@/services/api";
@@ -42,6 +42,15 @@ const checkDns = useMutation({
 
 const verify = useMutation({
   mutationFn: (id: number) => api.post(`/domains/${id}/verify/`),
+  onSuccess: () => queryClient.invalidateQueries({ queryKey: ["domains"] }),
+  onError: fail,
+});
+
+const toggleSignup = useMutation({
+  mutationFn: (d: { id: number; allow_self_registration: boolean }) =>
+    api.patch(`/domains/${d.id}/`, {
+      allow_self_registration: !d.allow_self_registration,
+    }),
   onSuccess: () => queryClient.invalidateQueries({ queryKey: ["domains"] }),
   onError: fail,
 });
@@ -112,6 +121,12 @@ async function toggleInstructions(id: number) {
                 <span v-if="d.is_service_domain" class="badge ml-2 bg-brand-50 text-brand-700 dark:bg-brand-600/10 dark:text-brand-400">
                   domaine du service
                 </span>
+                <span
+                  v-if="d.allow_self_registration"
+                  class="badge ml-2 bg-emerald-50 text-emerald-700 dark:bg-emerald-600/10 dark:text-emerald-400"
+                >
+                  inscription ouverte
+                </span>
               </td>
               <td class="px-5 py-3.5">
                 <span
@@ -162,6 +177,18 @@ async function toggleInstructions(id: number) {
                   <ChevronDown v-else class="h-3.5 w-3.5" />
                 </button>
                 <template v-if="auth.isAdmin">
+                  <button
+                    class="rounded-lg p-1.5 transition"
+                    :class="d.allow_self_registration
+                      ? 'text-emerald-500 hover:bg-emerald-50 dark:hover:bg-emerald-600/10'
+                      : 'text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800'"
+                    :title="d.allow_self_registration
+                      ? 'Fermer l\'auto-inscription sur ce domaine'
+                      : 'Ouvrir l\'auto-inscription sur ce domaine'"
+                    @click="toggleSignup.mutate(d)"
+                  >
+                    <UserPlus class="h-4 w-4" />
+                  </button>
                   <button
                     v-if="d.status === 'active'"
                     class="rounded-lg p-1.5 text-gray-400 transition hover:bg-amber-50 hover:text-amber-600 dark:hover:bg-amber-600/10"

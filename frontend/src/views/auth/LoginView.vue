@@ -120,6 +120,13 @@ async function submit() {
         <p class="pt-1 text-center text-sm text-slate-500">
           Comptes plateforme et boîtes mail acceptés — chacun arrive sur son espace.
         </p>
+
+        <p class="text-center text-sm text-slate-500">
+          Pas encore de compte ?
+          <RouterLink :to="{ name: 'register' }" class="font-semibold text-brand-600 hover:underline">
+            Créer un compte
+          </RouterLink>
+        </p>
       </form>
 
       <p class="mt-8 text-center text-xs font-medium text-slate-400">

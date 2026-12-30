@@ -128,6 +128,8 @@ REST_FRAMEWORK = {
         "user": "1000/hour",
         # Protection brute-force sur l'endpoint de connexion
         "login": "5/minute",
+        # Auto-inscription : limite stricte anti-spam
+        "register": "10/hour",
     },
 }
 

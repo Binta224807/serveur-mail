@@ -13,13 +13,13 @@ const { isDark, toggle } = useTheme();
 const drawerOpen = ref(false);
 
 const links = [
-  { to: "/", label: "Tableau de bord", icon: LayoutDashboard, staff: true },
-  { to: "/domains", label: "Domaines", icon: Globe, staff: true },
-  { to: "/mailboxes", label: "Boîtes mail", icon: Mail, staff: true },
-  { to: "/aliases", label: "Alias", icon: AtSign, staff: true },
-  { to: "/users", label: "Utilisateurs", icon: Users, admin: true },
+  { to: "/admin/dashboard", label: "Tableau de bord", icon: LayoutDashboard, staff: true },
+  { to: "/admin/domains", label: "Domaines", icon: Globe, staff: true },
+  { to: "/admin/mailboxes", label: "Boîtes mail", icon: Mail, staff: true },
+  { to: "/admin/aliases", label: "Alias", icon: AtSign, staff: true },
+  { to: "/admin/users", label: "Utilisateurs", icon: Users, admin: true },
   { to: "/webmail", label: "Webmail", icon: MailOpen },
-  { to: "/settings", label: "Paramètres", icon: Settings },
+  { to: "/admin/settings", label: "Paramètres", icon: Settings },
 ];
 
 const visibleLinks = computed(() =>

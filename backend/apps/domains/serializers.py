@@ -17,6 +17,7 @@ class DomainSerializer(serializers.ModelSerializer):
             "is_verified",
             "verification_token",
             "default_quota_bytes",
+            "allow_self_registration",
             "created_at",
             "updated_at",
         ]

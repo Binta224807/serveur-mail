@@ -6,9 +6,13 @@ from rest_framework.views import APIView
 from rest_framework_simplejwt.views import TokenObtainPairView
 
 from apps.audit.services import log_action, log_login
+from apps.domains.models import Domain
 from apps.users.serializers import PlatformUserSerializer
 
-from .serializers import EmailTokenObtainPairSerializer
+from .serializers import (
+    EmailTokenObtainPairSerializer,
+    RegistrationSerializer,
+)
 
 
 class LoginView(TokenObtainPairView):
@@ -26,6 +30,42 @@ class LoginView(TokenObtainPairView):
             raise
         log_login(request, request.data.get("email", ""), success=True)
         return response
+
+
+class RegisterDomainsView(APIView):
+    """Domaines ouverts à l'auto-inscription (endpoint public)."""
+
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        domains = Domain.objects.filter(
+            status=Domain.Status.ACTIVE, allow_self_registration=True
+        ).values("id", "name")
+        return Response(list(domains))
+
+
+class RegisterView(APIView):
+    """Création publique de boîte mail (rôle « user » uniquement — jamais
+    de compte plateforme, donc jamais d'accès administration)."""
+
+    permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "register"
+
+    def post(self, request):
+        serializer = RegistrationSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        mailbox = serializer.save()
+        return Response(
+            {
+                "address": mailbox.address,
+                "detail": "Compte créé — la boîte est en cours d'activation "
+                "sur le serveur mail (quelques secondes). Vous pourrez "
+                "vous connecter au webmail avec cette adresse et votre mot "
+                "de passe.",
+            },
+            status=status.HTTP_201_CREATED,
+        )
 
 
 class MeView(APIView):

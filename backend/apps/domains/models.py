@@ -32,6 +32,9 @@ class Domain(models.Model):
     )
     # Quota appliqué par défaut aux nouvelles boîtes du domaine (null = aucun).
     default_quota_bytes = models.BigIntegerField(null=True, blank=True)
+    # Auto-inscription publique : les visiteurs peuvent créer une boîte
+    # sur ce domaine depuis la page d'inscription. Désactivé par défaut.
+    allow_self_registration = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
