@@ -110,3 +110,48 @@ class TestRegister:
             self._payload(open_domain, local_part="Pas Valide!"),
         )
         assert resp.status_code == 400
+
+
+class TestAdminToggle:
+    """L'administrateur active/désactive l'inscription par domaine."""
+
+    def test_admin_can_enable_signup(self, api, admin, domain):
+        api.force_authenticate(admin)
+        resp = api.patch(
+            f"/api/domains/{domain.id}/",
+            {"allow_self_registration": True},
+            format="json",
+        )
+        assert resp.status_code == 200
+        domain.refresh_from_db()
+        assert domain.allow_self_registration is True
+        # Et le domaine apparaît alors dans la liste publique.
+        pub = api.get("/api/auth/register/domains/")
+        assert any(d["name"] == domain.name for d in pub.json())
+
+    def test_admin_can_disable_signup(self, api, admin, domain):
+        domain.allow_self_registration = True
+        domain.save()
+        api.force_authenticate(admin)
+        resp = api.patch(
+            f"/api/domains/{domain.id}/",
+            {"allow_self_registration": False},
+            format="json",
+        )
+        assert resp.status_code == 200
+        domain.refresh_from_db()
+        assert domain.allow_self_registration is False
+        pub = api.get("/api/auth/register/domains/")
+        assert not any(d["name"] == domain.name for d in pub.json())
+
+    def test_non_admin_cannot_toggle(self, api, domain_manager, domain):
+        from apps.users.models import DomainAssignment
+
+        DomainAssignment.objects.create(user=domain_manager, domain=domain)
+        api.force_authenticate(domain_manager)
+        resp = api.patch(
+            f"/api/domains/{domain.id}/",
+            {"allow_self_registration": True},
+            format="json",
+        )
+        assert resp.status_code == 403
